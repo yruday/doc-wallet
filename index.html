@@ -65,6 +65,7 @@ h3{font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;a
 .nav>div{max-width:680px;margin:0 auto;display:flex;justify-content:space-around;align-items:center}
 .nb{background:none;border:0;color:var(--mu);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;padding:4px 22px}.nb .e{font-size:18px}.nb.on{color:var(--ac);font-weight:700}
 .plus{width:46px;height:46px;border-radius:50%;background:var(--ac);color:#fff;border:0;font-size:24px;margin-top:-20px;box-shadow:0 6px 16px rgba(14,124,102,.4);cursor:pointer}
+.pgn{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}.pgn span{min-width:64px;text-align:center;font-weight:600}
 </style>
 </head>
 <body>
@@ -108,6 +109,8 @@ h3{font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;a
 
 <div class="ov" id="ovDl"><div class="sheet"><button class="xb" data-x="ovDl">✕</button><h2>डाउनलोड विकल्प</h2><div class="nm" id="dlT"></div><div class="mt" id="dlM"></div>
 <div id="dlOpts"><div id="dlFW"><label>फ़ॉर्मेट</label><div class="chips" id="dlF" style="flex-wrap:wrap"></div></div>
+<div id="dlPW" style="display:none"><label>पन्ने</label><div class="chips" id="dlP" style="flex-wrap:wrap"></div><input id="dlPn" type="number" min="1" value="1" inputmode="numeric" placeholder="पन्ना नंबर" style="display:none;margin-bottom:6px"></div>
+<div id="dlGW" style="display:none"><label>रंग</label><div class="chips" id="dlG" style="flex-wrap:wrap"></div></div>
 <label>साइज़ (लगभग)</label><div class="chips" id="dlS" style="flex-wrap:wrap"></div>
 <div id="dlC" style="display:none;gap:8px"><input id="dlV" type="number" inputmode="decimal" min="1" placeholder="जैसे 300" style="flex:1;min-width:0"><select id="dlU" style="width:90px"><option>KB</option><option>MB</option></select></div></div>
 <div class="mt" id="dlNo" style="display:none;margin-top:10px">इस तरह की फ़ाइल का फ़ॉर्मेट और साइज़ बदला नहीं जा सकता, वह मूल रूप में ही आएगी। फ़ोटो और PDF के लिए साइज़ चुन सकते हैं।</div>
@@ -269,20 +272,26 @@ $("file").onchange=async e=>{
   if(ok)toast("✅ "+ok+" फ़ाइल आपकी Drive में सेव हो गई");
 };
 /* ---------- डाउनलोड: फ़ॉर्मेट और साइज़ ---------- */
-let dlItem=null,dlFmt="orig",dlSz=0;
+let dlItem=null,dlFmt="orig",dlSz=0,dlPm="all",dlGray=true;
+const FMP=[["orig","PDF"],["jpg","JPG"],["png","PNG"]];
 const SZ=[[0,"मूल साइज़"],[51200,"50 KB"],[102400,"100 KB"],[204800,"200 KB"],[512000,"500 KB"],[1048576,"1 MB"],[2097152,"2 MB"],[-1,"अपना साइज़"]];
 const FM=[["orig","मूल"],["jpg","JPG"],["png","PNG"],["webp","WebP"],["pdf","PDF"]];
 const isImg=f=>(f.mimeType||"").startsWith("image/"),isPdf=f=>f.mimeType==="application/pdf"||/\.pdf$/i.test(f.name),canShrink=f=>isImg(f)||isPdf(f);
 function dl(id){
   dlItem=files.find(x=>x.id===id);dlFmt="orig";dlSz=0;
   $("dlT").textContent=dlItem.name;$("dlM").textContent="मूल साइज़: "+size(+dlItem.size||0);
-  const c=canShrink(dlItem);$("dlOpts").style.display=c?"":"none";$("dlNo").style.display=c?"none":"";$("dlFW").style.display=isImg(dlItem)?"":"none";
+  const c=canShrink(dlItem);$("dlOpts").style.display=c?"":"none";$("dlNo").style.display=c?"none":"";$("dlFW").style.display=canShrink(dlItem)?"":"none";dlPm="all";dlGray=true;
   drawDl();$("ovDl").classList.add("show");
 }
 function drawDl(){
-  $("dlF").innerHTML=FM.map(f=>`<button class="chip ${dlFmt===f[0]?"on":""}" data-f="${f[0]}">${f[1]}</button>`).join("");
+  $("dlF").innerHTML=(isPdf(dlItem)?FMP:FM).map(f=>`<button class="chip ${dlFmt===f[0]?"on":""}" data-f="${f[0]}">${f[1]}</button>`).join("");
   $("dlS").innerHTML=SZ.map(z=>`<button class="chip ${dlSz===z[0]?"on":""}" data-s="${z[0]}">${z[1]}</button>`).join("");
   $("dlC").style.display=dlSz===-1?"flex":"none";
+  const pdfI=isPdf(dlItem);$("dlPW").style.display=pdfI&&dlFmt!=="orig"?"":"none";$("dlGW").style.display=pdfI&&dlFmt==="orig"?"":"none";
+  $("dlP").innerHTML=[["all","सभी पन्ने (ZIP)"],["one","एक पन्ना"]].map(z=>`<button class="chip ${dlPm===z[0]?"on":""}" data-p="${z[0]}">${z[1]}</button>`).join("");
+  $("dlP").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{dlPm=b.dataset.p;drawDl()});$("dlPn").style.display=dlPm==="one"?"":"none";
+  $("dlG").innerHTML=[[1,"⚫ ग्रे (टेक्स्ट के लिए बेहतर)"],[0,"🎨 रंगीन"]].map(z=>`<button class="chip ${(dlGray?1:0)===z[0]?"on":""}" data-g="${z[0]}">${z[1]}</button>`).join("");
+  $("dlG").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{dlGray=b.dataset.g==="1";drawDl()});
   $("dlF").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{dlFmt=b.dataset.f;drawDl()});
   $("dlS").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{dlSz=+b.dataset.s;drawDl()});
 }
@@ -333,7 +342,7 @@ async function convertImg(b,f,fmt,T){
 }
 const PJ="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
 function loadPdfJs(){return new Promise((ok,no)=>{if(window.pdfjsLib)return ok();const s=document.createElement("script");s.src=PJ+"pdf.min.js";s.onload=ok;s.onerror=()=>no(new Error("!PDF टूल लोड नहीं हो पाया। इंटरनेट जाँचें।"));document.head.appendChild(s)})}
-async function convertPdf(b,f,T){
+async function convertPdf(b,f,T,gray){
   const base=f.name.replace(/\.[^.]+$/,"");
   if(b.size<=T)return {blob:b,name:f.name,note:" (फ़ाइल पहले से इस साइज़ के भीतर थी)"};
   await loadPdfJs();const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=PJ+"pdf.worker.min.js";
@@ -342,8 +351,10 @@ async function convertPdf(b,f,T){
   const pages=[];
   for(let i=1;i<=pdf.numPages;i++){
     const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(1.8,1600/Math.max(v0.width,v0.height))});
-    const c=document.createElement("canvas");c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
-    await pg.render({canvasContext:g,viewport:v}).promise;pages.push({c,pw:Math.round(v0.width*100)/100,ph:Math.round(v0.height*100)/100});
+    let c=document.createElement("canvas");c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:g,viewport:v}).promise;
+    if(gray){const c2=document.createElement("canvas");c2.width=c.width;c2.height=c.height;const g2=c2.getContext("2d");g2.filter="grayscale(1) contrast(1.25)";g2.drawImage(c,0,0);c=c2}
+    pages.push({c,pw:Math.round(v0.width*100)/100,ph:Math.round(v0.height*100)/100});
   }
   const enc=(c,q)=>new Promise(r=>c.toBlob(r,"image/jpeg",q));
   const tot=o=>o.reduce((a,x)=>a+x.blob.size,0)+500+400*pages.length;
@@ -354,11 +365,42 @@ async function convertPdf(b,f,T){
     let lo=.05,hi=.9,ok=null;const hb=await encAll(hi);
     if(tot(hb)<=T){ok=hb;lo=hi}else for(let i=0;i<6;i++){const m=(lo+hi)/2,o=await encAll(m);if(tot(o)<=T){ok=o;lo=m}else hi=m}
     if(ok&&!best)best=ok;
-    if(ok&&lo>=.4){best=ok;break}
+    if(ok&&lo>=.3){best=ok;break}
   }
   if(!best)best=await encAll(.05);
   const P=[];for(let i=0;i<best.length;i++)P.push({jpg:new Uint8Array(await best[i].blob.arrayBuffer()),w:best[i].w,h:best[i].h,pw:pages[i].pw,ph:pages[i].ph});
-  return {blob:makePDFn(P),name:base+".pdf",note:" (अब पन्ने फ़ोटो की तरह हैं, टेक्स्ट कॉपी नहीं होगा)"};
+  const per=T/pages.length,sug=Math.ceil(pages.length*25/50)*50;
+  return {blob:makePDFn(P),name:base+".pdf",note:" (पन्ने अब फ़ोटो जैसे हैं, टेक्स्ट कॉपी नहीं होगा)"+(per<15000?" · "+pages.length+" पन्नों के लिए यह साइज़ बहुत कम है, साफ़ पढ़ने के लिए कम से कम ~"+sug+" KB चुनें":"")};
+}
+const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function makeZip(items){
+  const en=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const it of items){const d=new Uint8Array(await it.blob.arrayBuffer()),nm=en.encode(it.name),crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    parts.push(h.buffer,nm,d);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cd.push(c.buffer,nm);off+=30+nm.length+d.length}
+  let cs=0;for(const x of cd)cs+=x.byteLength;
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,items.length,true);e.setUint16(10,items.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cd,e.buffer],{type:"application/zip"});
+}
+async function pdfToImages(b,f,fmt,T,mode,pn){
+  const base=f.name.replace(/\.[^.]+$/,"");await loadPdfJs();const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=PJ+"pdf.worker.min.js";
+  const pdf=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise;
+  const list=mode==="one"?[Math.min(Math.max(1,pn||1),pdf.numPages)]:Array.from({length:pdf.numPages},(_,i)=>i+1);
+  if(list.length>40)throw new Error("!40 से ज़्यादा पन्ने ZIP में नहीं बन सकते, “एक पन्ना” चुनिए।");
+  const outs=[];
+  for(const n of list){
+    await nap();const pg=await pdf.getPage(n),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2.5,2000/Math.max(v0.width,v0.height))});
+    const c=document.createElement("canvas");c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:g,viewport:v}).promise;
+    const png=await new Promise(r=>c.toBlob(r,"image/png"));
+    const o=await convertImg(png,{name:base+"_p"+n+".png",mimeType:"image/png"},fmt,T);
+    outs.push({name:base+"_p"+n+"."+fmt,blob:o.blob});
+  }
+  if(outs.length===1)return {blob:outs[0].blob,name:outs[0].name,note:""};
+  return {blob:await makeZip(outs),name:base+"_"+fmt+".zip",note:" ("+outs.length+" पन्ने ZIP में)"};
 }
 async function runDl(){
   const f=dlItem,T=canShrink(f)?target():0;if(T===null){toast("साइज़ सही भरें");return}
@@ -366,15 +408,21 @@ async function runDl(){
   try{
     const r=await api("files/"+f.id+"?alt=media",{raw:true});const b=await r.blob();
     let out={blob:b,name:f.name,note:""};
-    if(canShrink(f)&&(T||(isImg(f)&&dlFmt!=="orig"))){
-      out=await Promise.race([isImg(f)?convertImg(b,f,dlFmt,T):convertPdf(b,f,T),new Promise((_,no)=>setTimeout(()=>no(new Error("!बहुत देर लग रही है, थोड़ा बड़ा साइज़ चुनकर दोबारा कोशिश करें।")),60000))]);
+    if(canShrink(f)&&(T||dlFmt!=="orig")){
+      out=await Promise.race([isImg(f)?convertImg(b,f,dlFmt,T):dlFmt!=="orig"?pdfToImages(b,f,dlFmt,T,dlPm,+$("dlPn").value||1):convertPdf(b,f,T,dlGray),new Promise((_,no)=>setTimeout(()=>no(new Error("!बहुत देर लग रही है, थोड़ा बड़ा साइज़ चुनकर दोबारा कोशिश करें।")),150000))]);
     }
     $("ovDl").classList.remove("show");showSave(out.blob,out.name,out.note);
   }catch(e){const m=e&&e.message||"";if(m[0]==="!")toast(m.slice(1));else if(m==="fmt")toast("यह फ़ॉर्मेट आपके ब्राउज़र में नहीं बन सकता, JPG चुनें।");else fail(e)}
   finally{g.disabled=false;g.textContent="⬇️ डाउनलोड"}
 }
 $("dlGo").onclick=runDl;
-$("svS").onclick=async()=>{try{const f=new File([svB],svF,{type:svB.type||"application/octet-stream"});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:svF});else toast("इस ब्राउज़र में शेयर उपलब्ध नहीं")}catch(e){if(e&&e.name!=="AbortError")toast("शेयर नहीं हो पाया")}};
+$("svS").onclick=async()=>{
+  if(!navigator.share){toast("इस ब्राउज़र में शेयर नहीं है। “सेव” दबाइए।");return}
+  try{const f=new File([svB],svF,{type:svB.type||"application/octet-stream"});
+    if(navigator.canShare&&!navigator.canShare({files:[f]})){toast("यह फ़ाइल शेयर नहीं हो सकती। “सेव” दबाइए।");return}
+    await navigator.share({files:[f]});
+  }catch(e){if(e&&e.name!=="AbortError")toast("शेयर नहीं हुआ ("+(e.name||"error")+")। “सेव” दबाइए।")}
+};
 function openFam(){famEm=EMO[1];drawFam();$("famN").value="";$("ovFam").classList.add("show")}
 function drawFam(){
   $("famL").innerHTML=members.map(m=>`<div class="item"><div class="ic">${m.emoji}</div><div class="info"><div class="nm">${esc(m.name)}</div></div>${members.length>1?`<button class="btn d" data-rm="${m.id}">🗑️</button>`:""}</div>`).join("");
@@ -403,10 +451,10 @@ async function openPv(id){
     if(isImg(f)){$("pvB").innerHTML=`<img class="pv" src="${URL.createObjectURL(b)}" alt="">`;makeThumb(id,b).then(()=>setTh(id)).catch(()=>{})}
     else{
       await loadPdfJs();const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=PJ+"pdf.worker.min.js";
-      const pdf=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise,pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2,720/v0.width)});
-      const c=document.createElement("canvas");c.width=Math.round(v.width);c.height=Math.round(v.height);c.className="pv";const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
-      await pg.render({canvasContext:g,viewport:v}).promise;if(my!==pvTok)return;
-      $("pvB").innerHTML="";$("pvB").appendChild(c);if(pdf.numPages>1){const m=document.createElement("div");m.className="mt";m.style.textAlign="center";m.textContent="पहला पन्ना · कुल "+pdf.numPages+" पन्ने";$("pvB").appendChild(m)}
+      const pdf=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise;if(my!==pvTok)return;
+      pvPdf=pdf;pvPg=1;$("pvB").innerHTML='<canvas id="pvC" class="pv"></canvas><div class="pgn"><button class="btn" id="pvPrev">◀</button><span id="pvN"></span><button class="btn" id="pvNext">▶</button></div>';
+      $("pvPrev").onclick=()=>{if(pvPg>1){pvPg--;pvRender()}};$("pvNext").onclick=()=>{if(pvPdf&&pvPg<pvPdf.numPages){pvPg++;pvRender()}};
+      await pvRender();
     }
   }catch(e){if(my===pvTok){$("pvB").innerHTML=icBig(f);fail(e)}}
 }
@@ -417,6 +465,8 @@ $("rnGo").onclick=async()=>{const n=$("rnI").value.trim().replace(/[\\/]/g,"_");
   try{await api("files/"+rnId+"?fields=id,name",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n})});if(f)f.name=n;saveCache();$("ovRn").classList.remove("show");draw();toast("✅ नाम बदल गया")}catch(e){fail(e)}};
 $("rnI").onkeydown=e=>{if(e.key==="Enter")$("rnGo").click()};
 $("nH").onclick=()=>go("home");$("nD").onclick=()=>go("docs","all");$("seeAll").onclick=()=>go("docs","all");
+let pvPdf=null,pvPg=1,pvBusy=false;
+async function pvRender(){if(!pvPdf||pvBusy)return;pvBusy=true;const my=pvTok;try{const pg=await pvPdf.getPage(pvPg),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2,720/v0.width)}),c=$("pvC");if(!c||my!==pvTok)return;c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;$("pvN").textContent=pvPg+" / "+pvPdf.numPages}catch(e){}pvBusy=false}
 let ip=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e});
 addEventListener("appinstalled",()=>{ip=null;$("hInst").style.display="none";toast("✅ ऐप इंस्टॉल हो गया")});
