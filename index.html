@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <title>डॉक्यूमेंट वॉलेट</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e7c66">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1014" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://www.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+<link rel="dns-prefetch" href="https://accounts.google.com">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -66,6 +70,26 @@ h3{font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;a
 .nb{background:none;border:0;color:var(--mu);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;padding:4px 22px}.nb .e{font-size:18px}.nb.on{color:var(--ac);font-weight:700}
 .plus{width:46px;height:46px;border-radius:50%;background:var(--ac);color:#fff;border:0;font-size:24px;margin-top:-20px;box-shadow:0 6px 16px rgba(14,124,102,.4);cursor:pointer}
 .pgn{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}.pgn span{min-width:64px;text-align:center;font-weight:600}
+.item{content-visibility:auto;contain-intrinsic-size:auto 56px}
+html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callout:none}
+.top{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -14px 6px;padding:8px 14px}
+.item .ic img,.pv{-webkit-user-drag:none;-webkit-touch-callout:none}.item .ic img{pointer-events:none}
+.lkw{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;min-height:100%}
+.lkh{position:relative;overflow:hidden;background:linear-gradient(160deg,#0b5d4c,#12a083);color:#fff;text-align:center;padding:calc(30px + env(safe-area-inset-top)) 16px 48px;border-radius:0 0 32px 32px;box-shadow:0 10px 30px rgba(14,124,102,.25)}
+.lkh i{position:absolute;border-radius:50%;background:rgba(255,255,255,.09)}.c1{width:220px;height:220px;top:-90px;right:-70px}.c2{width:150px;height:150px;bottom:-60px;left:-40px}
+.lkl{position:relative;width:68px;height:68px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.lkn{position:relative;font-size:18px;font-weight:700;margin-top:10px}.lkg{position:relative;font-size:13px;opacity:.88;margin-top:2px}
+.lkx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:16px;z-index:2;cursor:pointer}
+.lkc{flex:1;display:flex;flex-direction:column;align-items:center;padding:20px 20px calc(14px + env(safe-area-inset-bottom));text-align:center}
+.lkc h2{margin:0;font-size:20px}.lks{font-size:13px;color:var(--mu);min-height:20px;margin-top:4px}.lks.err{color:var(--dg);font-weight:600}
+.dots{display:flex;gap:16px;justify-content:center;margin:16px 0 14px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ac);display:block;transition:transform .12s,background .12s,border-color .12s}
+.dots i.on{background:var(--ac);transform:scale(1.15)}.dots.bad i{border-color:var(--dg);background:var(--dg)}.dots.bad{animation:shk .36s}
+@keyframes shk{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px 22px;justify-content:center;margin:auto 0}
+.pad button{height:76px;width:76px;border-radius:50%;border:0;background:var(--card);box-shadow:0 1px 3px rgba(16,24,40,.12),inset 0 0 0 1px var(--bd);color:var(--tx);font-size:28px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .08s,background .12s}
+.pad button:active{transform:scale(.9);background:var(--ac2)}
+@media (max-height:700px){.pad{grid-template-columns:repeat(3,64px);gap:8px 18px}.pad button{width:64px;height:64px;font-size:24px}.lkh{padding-bottom:36px}}
+#lock{transition:opacity .28s,transform .28s}#lock.out{opacity:0;transform:translateY(-16px);pointer-events:none}
 </style>
 </head>
 <body>
@@ -81,12 +105,15 @@ h3{font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;a
 <div class="mt" id="lerr" style="margin-top:10px"></div>
 <button class="lnk" id="cidR" style="display:none">Client ID बदलें</button></div></div>
 
-<div class="scr" id="lock"><div class="box"><div class="logo">🔒</div><h2 id="lkT"></h2><div class="mt" id="lkS"></div>
-<div class="dots" id="dots"></div><div class="pad" id="pad"></div></div></div>
+<div class="scr" id="lock" style="padding:0;align-items:stretch"><div class="lkw">
+  <div class="lkh"><i class="c1"></i><i class="c2"></i><button class="lkx" id="lkC" aria-label="रद्द करें" style="display:none">✕</button>
+    <img class="lkl" src="icon-192.png" alt=""><div class="lkn">डॉक्यूमेंट वॉलेट</div><div class="lkg" id="lkG"></div></div>
+  <div class="lkc"><h2 id="lkT"></h2><div class="lks" id="lkS"></div><div class="dots" id="dots"></div><div class="pad" id="pad"></div><button class="lnk" id="lkF">PIN भूल गए?</button></div>
+</div></div>
 
 <div id="app" style="display:none"><div class="wrap">
   <div class="top"><div class="brand"><div class="logo">🔐</div><div><b>डॉक्यूमेंट वॉलेट</b><span class="mt" id="acct">Drive से जुड़ा</span></div></div>
-  <div style="display:flex;gap:8px"><button class="hb" id="hInst" aria-label="ऐप इंस्टॉल करें" style="display:none">📲</button><button class="hb" id="hLock" aria-label="लॉक">🔒</button><button class="hb" id="hOut" aria-label="लॉगआउट">⎋</button></div></div>
+  <div style="display:flex;gap:8px"><button class="hb" id="hInst" aria-label="ऐप इंस्टॉल करें" style="display:none">📲</button><button class="hb" id="hKey" aria-label="PIN बदलें">🔑</button><button class="hb" id="hLock" aria-label="लॉक">🔒</button><button class="hb" id="hOut" aria-label="लॉगआउट">⎋</button></div></div>
   <div class="chips" id="mem"></div>
   <div id="home" class="view">
     <div class="hero"><div><small id="hT"></small><div class="n" id="hN">0</div></div><div style="text-align:right"><small>कुल साइज़</small><div style="font-weight:700" id="hS">0 KB</div></div></div>
@@ -125,6 +152,9 @@ h3{font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;a
 <div class="ov" id="ovFam"><div class="sheet"><button class="xb" data-x="ovFam">✕</button><h2>परिवार के सदस्य</h2><div id="famL"></div>
 <label>नया सदस्य</label><input id="famN" placeholder="नाम, जैसे: माँ" maxlength="20"><div class="chips" id="famE" style="margin-top:8px"></div>
 <div class="row"><button class="btn p" id="famAdd">＋ जोड़ें</button></div></div></div>
+<div class="ov" id="ovFp" style="z-index:110"><div class="sheet"><h2>PIN भूल गए?</h2>
+<p style="margin:0;font-size:14px">सुरक्षा के लिए आपको Google का पासवर्ड दोबारा डालना होगा। उसके बाद आप नया PIN बना सकेंगे। आपके डॉक्यूमेंट Drive में सुरक्षित रहेंगे, कुछ नहीं हटेगा।</p>
+<div class="row"><button class="btn" id="fpNo">नहीं</button><button class="btn p" id="fpGo">आगे बढ़ें</button></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -138,67 +168,89 @@ const cat=k=>CATS.find(c=>c[0]===k)||CATS[5];
 const DEFAULT_CID="855190224521-3a0v1svpivoik2e0m3pevkhj07799k56.apps.googleusercontent.com";
 let CID=LS.g("dw_cid")||DEFAULT_CID,tok=null,exp=0,tc=null,pend=null,root=null,members=[],cur=null,files=[],filt="all",delId=null,famEm=EMO[0],svU=null,svB=null,svF="";
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3200)}
-function show(n){["setup","login","lock"].forEach(s=>$(s).style.display=s===n?"flex":"none");$("app").style.display=n==="app"?"block":"none"}
+var showSeq=0;
+function show(n){const my=++showSeq,lk=$("lock"),was=lk.style.display==="flex";
+  ["setup","login","lock"].forEach(s=>$(s).style.display=s===n?"flex":"none");$("app").style.display=n==="app"?"block":"none";
+  if(n==="lock")lk.classList.remove("out");
+  else if(was){lk.style.display="flex";lk.classList.add("out");setTimeout(()=>{if(my!==showSeq)return;lk.classList.remove("out");lk.style.display="none"},300)}}
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>$(b.dataset.x).classList.remove("show"));
 document.querySelectorAll(".ov").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)o.classList.remove("show")}));
 
 /* ---------- PIN ---------- */
 async function hp(p,s){const t=s+":"+p;try{if(crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}}catch(e){}let h=2166136261;for(let r=0;r<2000;r++)for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return"f"+(h>>>0).toString(16)}
-let pm="in",buf="",first="",busy=false;
-const PT={s1:["नया PIN बनाएँ","4 अंकों का PIN चुनें"],s2:["PIN दोबारा डालें","वही PIN फिर लिखें"],in:["PIN डालें","वॉलेट खोलने के लिए"]};
-function pd(m){$("lkT").textContent=PT[pm][0];$("lkS").textContent=m||PT[pm][1];$("dots").innerHTML=[0,1,2,3].map(i=>`<i class="${i<buf.length?"on":""}"></i>`).join("")}
-function lockNow(){document.querySelectorAll(".ov.show").forEach(o=>o.classList.remove("show"));pm=LS.g("dw_pin")?"in":"s1";buf="";first="";show("lock");pd()}
-$("pad").innerHTML=["1","2","3","4","5","6","7","8","9","","0","⌫"].map(k=>k?`<button data-k="${k}">${k}</button>`:"<span></span>").join("");
+let pm="in",buf="",first="",busy=false,chg=false,lockTick=null;
+const PT={s1:["नया PIN बनाएँ","4 अंकों का PIN चुनें"],s2:["PIN दोबारा डालें","वही PIN फिर लिखें"],in:["PIN डालें","वॉलेट खोलने के लिए"],c0:["मौजूदा PIN डालें","PIN बदलने के लिए"]};
+const greet=()=>{const h=new Date().getHours();return h<5?"शुभ रात्रि":h<12?"सुप्रभात":h<17?"नमस्ते":h<21?"शुभ संध्या":"शुभ रात्रि"};
+const waitSec=()=>{const u=+LS.g("dw_u")||0;return u>Date.now()?Math.ceil((u-Date.now())/1000):0};
+function pd(m,err){
+  const t=PT[pm],w=(pm==="in"||pm==="c0")?waitSec():0;
+  $("lkT").textContent=t[0];$("lkG").textContent=greet();
+  const el=$("lkS");el.className="lks"+((err||w)?" err":"");el.textContent=w?"बहुत ज़्यादा गलत कोशिशें · "+w+" सेकंड रुकें":(m||t[1]);
+  $("dots").innerHTML=[0,1,2,3].map(i=>`<i class="${i<buf.length?"on":""}"></i>`).join("");
+  $("lkC").style.display=chg?"":"none";$("lkF").style.display=(pm==="in"||pm==="c0")?"":"none";
+  clearInterval(lockTick);if(w)lockTick=setInterval(()=>pd(),1000);
+}
+function bad(m){const d=$("dots");d.classList.add("bad");try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}setTimeout(()=>{d.classList.remove("bad");pd(m,true)},380)}
+function lockNow(){document.querySelectorAll(".ov.show").forEach(o=>o.classList.remove("show"));chg=false;pm=LS.g("dw_pin")?"in":"s1";buf="";first="";show("lock");pd()}
+const BK='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>';
+$("pad").innerHTML=["1","2","3","4","5","6","7","8","9","","0","⌫"].map(k=>k==="⌫"?`<button data-k="⌫" aria-label="मिटाएँ">${BK}</button>`:k?`<button data-k="${k}">${k}</button>`:"<span></span>").join("");
 $("pad").onclick=async e=>{
   const b=e.target.closest("button");if(!b||busy)return;const k=b.dataset.k;
-  const u=+LS.g("dw_u")||0;if(pm==="in"&&u>Date.now()){pd("कुछ देर रुकें ("+Math.ceil((u-Date.now())/1000)+" सेकंड)");return}
+  if((pm==="in"||pm==="c0")&&waitSec()){pd();return}
   if(k==="⌫"){buf=buf.slice(0,-1);pd();return}
   if(buf.length>=4)return;buf+=k;pd();if(buf.length<4)return;
   busy=true;const p=buf;
   try{
-    await new Promise(r=>setTimeout(r,120));
+    await new Promise(r=>setTimeout(r,140));
     if(pm==="s1"){first=p;pm="s2";buf="";pd()}
     else if(pm==="s2"){
-      if(p===first){const s=Math.random().toString(36).slice(2);LS.s("dw_pin",JSON.stringify({s,h:await hp(p,s)}));LS.r("dw_n");start()}
-      else{pm="s1";buf="";first="";pd("PIN मेल नहीं खाए, फिर बनाएँ")}
+      if(p===first){const s=Math.random().toString(36).slice(2);LS.s("dw_pin",JSON.stringify({s,h:await hp(p,s)}));LS.r("dw_n");LS.r("dw_u");
+        if(chg){chg=false;show("app");toast("✅ PIN बदल गया")}else start()}
+      else{pm="s1";buf="";first="";bad("PIN मेल नहीं खाए, फिर से बनाएँ")}
     }else{
       let o=null;try{o=JSON.parse(LS.g("dw_pin"))}catch(e){}
-      if(o&&await hp(p,o.s)===o.h){LS.r("dw_n");LS.r("dw_u");start()}
-      else{const n=(+LS.g("dw_n")||0)+1;LS.s("dw_n",n);buf="";if(n>=5)LS.s("dw_u",Date.now()+30000*Math.min(n-4,10));pd(n>=5?"गलत PIN, कुछ देर रुकें":"गलत PIN ("+(5-n)+" कोशिशें बाकी)")}
+      if(o&&await hp(p,o.s)===o.h){LS.r("dw_n");LS.r("dw_u");if(pm==="c0"){pm="s1";buf="";pd()}else start()}
+      else{const n=(+LS.g("dw_n")||0)+1;LS.s("dw_n",n);buf="";if(n>=5)LS.s("dw_u",Date.now()+30000*Math.min(n-4,10));bad(n>=5?"गलत PIN":"गलत PIN · "+(5-n)+" कोशिशें बाकी")}
     }
   }finally{busy=false}
 };
 document.addEventListener("visibilitychange",()=>{if(document.hidden)lockNow.t=Date.now();else if(lockNow.t&&Date.now()-lockNow.t>60000&&$("lock").style.display!=="flex"&&$("setup").style.display!=="flex")lockNow()});
 $("hLock").onclick=lockNow;
+$("hKey").onclick=()=>{chg=true;pm="c0";buf="";show("lock");pd()};
+$("lkC").onclick=()=>{chg=false;show("app")};
+$("lkF").onclick=()=>$("ovFp").classList.add("show");$("fpNo").onclick=()=>$("ovFp").classList.remove("show");
+$("fpGo").onclick=()=>{try{sessionStorage.setItem("dw_reset","1")}catch(e){}goLogin("login")};
 
 /* ---------- Google login ---------- */
 const REDIR=location.origin+location.pathname;
-function goLogin(){
+function goLogin(silent){
   const st="dw"+Math.random().toString(36).slice(2);
   try{sessionStorage.setItem("dw_st",st);sessionStorage.setItem("dw_skip",String(Date.now()))}catch(e){}
-  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:CID,redirect_uri:REDIR,response_type:"token",scope:"https://www.googleapis.com/auth/drive.file",include_granted_scopes:"true",state:st,prompt:LS.g("dw_in")?"":"select_account"}).toString();
+  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:CID,redirect_uri:REDIR,response_type:"token",scope:"https://www.googleapis.com/auth/drive.file",include_granted_scopes:"true",state:st,prompt:silent===true?"none":silent==="login"?"login":(LS.g("dw_in")?"":"select_account")}).toString();
 }
 let loginErr="";
 function readHash(){
   const h=location.hash;if(h.indexOf("access_token")<0&&h.indexOf("error=")<0)return false;
   const p=new URLSearchParams(h.slice(1));history.replaceState(null,"",location.pathname+location.search);
-  if(p.get("error")){loginErr="लॉगिन नहीं हो पाया: "+p.get("error");return false}
+  if(p.get("error")){loginErr=/interaction|login_required|consent/.test(p.get("error"))?"फिर से लॉगिन करना होगा":"लॉगिन नहीं हो पाया: "+p.get("error");return true}
   let st=null;try{st=sessionStorage.getItem("dw_st")}catch(e){}
-  if(p.get("access_token")&&p.get("state")&&p.get("state")===st){tok=p.get("access_token");exp=Date.now()+(+p.get("expires_in")||3600)*1000;try{sessionStorage.setItem("dw_tok",tok);sessionStorage.setItem("dw_exp",String(exp))}catch(e){}LS.s("dw_in","1");return true}
+  if(p.get("access_token")&&p.get("state")&&p.get("state")===st){tok=p.get("access_token");exp=Date.now()+(+p.get("expires_in")||3600)*1000;LS.s("dw_tok",tok);LS.s("dw_exp",String(exp));LS.s("dw_in","1");return true}
   return false;
 }
 const fromLogin=readHash();
-if(!tok){try{const t=sessionStorage.getItem("dw_tok"),e=+sessionStorage.getItem("dw_exp");if(t&&e>Date.now()+60000){tok=t;exp=e}}catch(e){}}
+if(!tok){const t=LS.g("dw_tok"),e=+LS.g("dw_exp");if(t&&e>Date.now()+60000){tok=t;exp=e}}
 function getTok(){return tok&&Date.now()<exp-60000?Promise.resolve(tok):Promise.reject({error:"timeout"})}
 function start(){
   if(!CID){show("setup");return}
   if(tok&&Date.now()<exp-60000){load();return}
+  if(LS.g("dw_in")&&!loginErr){let t=0;try{t=+sessionStorage.getItem("dw_auto")||0}catch(e){}
+    if(Date.now()-t>60000){try{sessionStorage.setItem("dw_auto",String(Date.now()))}catch(e){}goLogin(true);return}}
   $("lerr").textContent=loginErr;show("login");
 }
 $("gIn").onclick=goLogin;
 $("cidS").onclick=()=>{const v=$("cid").value.trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){toast("सही Client ID चिपकाएँ");return}CID=v;LS.s("dw_cid",v);tc=null;start()};
 $("cidR").onclick=()=>{LS.r("dw_cid");CID=null;tc=null;$("cid").value="";show("setup")};
-$("hOut").onclick=()=>{if(tok)try{fetch("https://oauth2.googleapis.com/revoke",{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"token="+encodeURIComponent(tok)})}catch(e){}tok=null;try{sessionStorage.removeItem("dw_tok")}catch(e){}LS.r("dw_in");LS.r("dw_c");root=null;members=[];files=[];show("login")};
+$("hOut").onclick=()=>{if(tok)try{fetch("https://oauth2.googleapis.com/revoke",{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"token="+encodeURIComponent(tok)})}catch(e){}tok=null;LS.r("dw_tok");LS.r("dw_exp");LS.r("dw_in");LS.r("dw_c");root=null;members=[];files=[];show("login")};
 
 /* ---------- Drive ---------- */
 async function api(p,o={}){const tk=await getTok(false);const r=await fetch("https://www.googleapis.com/drive/v3/"+p,{...o,headers:{Authorization:"Bearer "+tk,...(o.headers||{})}});if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,120));return o.raw?r:r.json()}
@@ -213,16 +265,32 @@ async function loadMembers(){
   if(!members.some(m=>m.id===cur))cur=members[0].id;
 }
 async function loadFiles(){
-  const r=await api("files?q="+Q(`'${cur}' in parents and mimeType!='${FOLDER}' and trashed=false`)+"&fields=files(id,name,size,mimeType,createdTime,appProperties)&orderBy="+Q("createdTime desc")+"&pageSize=200");
+  const r=await api("files?q="+Q(`'${cur}' in parents and mimeType!='${FOLDER}' and trashed=false`)+"&fields=files(id,name,size,mimeType,createdTime,appProperties,thumbnailLink)&orderBy="+Q("createdTime desc")+"&pageSize=200");
   files=r.files;saveCache();
 }
 function fail(e){const m=String(e&&(e.message||e.error)||e);if(/401|timeout|popup|access_denied/i.test(m)){tok=null;toast("लॉगिन ख़त्म हो गया, फिर से लॉगिन करें");show("login")}else toast("Drive में गड़बड़: "+m.slice(0,80))}
 function saveCache(){try{localStorage.setItem("dw_c",JSON.stringify({members,cur,files:files.filter(f=>!f._up)}))}catch(e){}}
 function loadCache(){try{const c=JSON.parse(localStorage.getItem("dw_c"));if(c&&c.members&&c.members.length){members=c.members;cur=c.cur;files=c.files||[]}}catch(e){}}
-async function load(){loadCache();show("app");loadingL=!files.length;draw();try{if(!root)root=await ensureRoot();await loadMembers();draw();await loadFiles()}catch(e){fail(e)}loadingL=false;draw()}
+async function load(){
+  loadCache();show("app");loadingL=!files.length;draw();
+  try{
+    if(!root)root=LS.g("dw_root");
+    if(!root){root=await ensureRoot();LS.s("dw_root",root)}
+    const mp=loadMembers();let fp=null;if(cur)fp=loadFiles().catch(()=>null);
+    await mp;draw();
+    if(fp){const r=await fp;if(r===null||!members.some(m=>m.id===cur))await loadFiles()}else await loadFiles();
+  }catch(e){if(/ 404/.test(String(e&&e.message))){LS.r("dw_root");root=null}fail(e)}
+  loadingL=false;draw();
+}
 async function uploadOne(f,c){
-  const tk=await getTok(false),mime=f.type||"application/octet-stream";
-  const s=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,size,mimeType,createdTime,appProperties",{method:"POST",headers:{Authorization:"Bearer "+tk,"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":mime},body:JSON.stringify({name:f.name,parents:[cur],appProperties:{cat:c}})});
+  const tk=await getTok(false),mime=f.type||"application/octet-stream",meta={name:f.name,parents:[cur],appProperties:{cat:c}},F="id,name,size,mimeType,createdTime,appProperties,thumbnailLink";
+  if(f.size<=5*1048576){
+    const bd="dwb"+Math.random().toString(36).slice(2);
+    const body=new Blob(["--"+bd+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n",JSON.stringify(meta),"\r\n--"+bd+"\r\nContent-Type: "+mime+"\r\n\r\n",f,"\r\n--"+bd+"--"]);
+    const r=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields="+F,{method:"POST",headers:{Authorization:"Bearer "+tk,"Content-Type":"multipart/related; boundary="+bd},body});
+    if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,100));return r.json();
+  }
+  const s=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields="+F,{method:"POST",headers:{Authorization:"Bearer "+tk,"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":mime},body:JSON.stringify(meta)});
   if(!s.ok)throw new Error(s.status+" "+(await s.text()).slice(0,100));
   const u=await fetch(s.headers.get("Location"),{method:"PUT",headers:{"Content-Type":mime},body:f});
   if(!u.ok)throw new Error(u.status+" upload");return u.json();
@@ -234,27 +302,30 @@ let view="home",loadingL=false;
 const catOf=f=>f.appProperties&&f.appProperties.cat||"other";
 const skel=n=>Array(n).fill('<div class="sk" style="height:54px;margin-bottom:7px"></div>').join("");
 function rowH(f){const c=cat(catOf(f));return `<div class="item"><div class="ic" data-th="${f.id}">${c[1]}</div><div class="info" data-pv="${f.id}" style="cursor:pointer"><div class="nm">${esc(f.name)}</div><div class="mt">${f._up?"⏳ अपलोड हो रही है…":c[2]+" · "+size(+f.size||0)+" · "+new Date(f.createdTime).toLocaleDateString("hi-IN")}</div></div>${f._up?"":`<button class="btn" data-dl="${f.id}" aria-label="डाउनलोड">⬇️</button>`}</div>`}
-function wireRows(el){el.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>openPv(b.dataset.pv));el.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>dl(b.dataset.dl))}
-function go(v,k){view=v;if(k)filt=k;$("home").style.display=v==="home"?"":"none";$("docsV").style.display=v==="docs"?"":"none";$("nH").classList.toggle("on",v==="home");$("nD").classList.toggle("on",v==="docs");draw();scrollTo(0,0)}
+function wireRows(){}
+let lim=50,dpush=false;
+function go(v,k){if(v==="docs"&&view!=="docs"){history.pushState({v:1},"");dpush=true}view=v;lim=50;if(k)filt=k;$("home").style.display=v==="home"?"":"none";$("docsV").style.display=v==="docs"?"":"none";$("nH").classList.toggle("on",v==="home");$("nD").classList.toggle("on",v==="docs");draw();scrollTo(0,0)}
 async function pick(id){cur=id;files=[];loadingL=true;draw();try{await loadFiles()}catch(e){fail(e)}loadingL=false;draw()}
 function draw(){
   $("mem").innerHTML=members.map(m=>`<button class="chip ${m.id===cur?"on":""}" data-m="${m.id}">${m.emoji} ${esc(m.name)}</button>`).join("")+`<button class="chip" id="famB">👪 परिवार</button>`;
   $("mem").querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>pick(b.dataset.m));
   $("famB").onclick=openFam;
   const m=mem();$("hT").textContent=(m.name==="मैं"?"मेरे":m.name+" के")+" डॉक्यूमेंट";
-  $("hN").textContent=files.filter(f=>!f._up).length;$("hS").textContent=size(files.reduce((a,f)=>a+(+f.size||0),0));
-  const n=k=>k==="all"?files.length:files.filter(f=>catOf(f)===k).length;
-  $("tiles").innerHTML=CATS.map(c=>`<div class="tile" data-k="${c[0]}"><div class="e">${c[1]}</div><div class="t">${c[2]}</div><div class="c">${n(c[0])} फ़ाइल</div></div>`).join("");
-  $("tiles").querySelectorAll(".tile").forEach(t=>t.onclick=()=>go("docs",t.dataset.k));
-  const sk=loadingL&&!files.length;
-  $("recent").innerHTML=sk?skel(3):files.length?files.slice(0,3).map(rowH).join(""):`<div class="empty"><div style="font-size:38px">🗂️</div><p>अभी कुछ नहीं है। नीचे ＋ दबाकर पहला डॉक्यूमेंट रखें।</p></div>`;
-  wireRows($("recent"));
-  $("cats").innerHTML=[["all","📚","सभी"],...CATS].map(c=>`<button class="chip ${filt===c[0]?"on":""}" data-k="${c[0]}">${c[1]} ${c[2]} (${n(c[0])})</button>`).join("");
-  $("cats").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filt=b.dataset.k;draw()});
-  const q=$("q").value.trim().toLowerCase();
-  const rows=files.filter(f=>(filt==="all"||catOf(f)===filt)&&f.name.toLowerCase().includes(q));
-  $("list").innerHTML=sk?skel(5):rows.length?rows.map(rowH).join(""):`<div class="empty"><div style="font-size:38px">🗂️</div><p>${files.length?"कोई डॉक्यूमेंट नहीं मिला":"अभी कुछ नहीं है।"}</p></div>`;
-  wireRows($("list"));fillThumbs();
+  const cnt={};let tot=0,nf=0;files.forEach(f=>{const k=catOf(f);cnt[k]=(cnt[k]||0)+1;tot+=+f.size||0;if(!f._up)nf++});
+  $("hN").textContent=nf;$("hS").textContent=size(tot);
+  const n=k=>k==="all"?files.length:cnt[k]||0,sk=loadingL&&!files.length;
+  if(view==="home"){
+    $("tiles").innerHTML=CATS.map(c=>`<div class="tile" data-k="${c[0]}"><div class="e">${c[1]}</div><div class="t">${c[2]}</div><div class="c">${n(c[0])} फ़ाइल</div></div>`).join("");
+    $("tiles").querySelectorAll(".tile").forEach(t=>t.onclick=()=>go("docs",t.dataset.k));
+    $("recent").innerHTML=sk?skel(3):files.length?files.slice(0,3).map(rowH).join(""):`<div class="empty"><div style="font-size:38px">🗂️</div><p>अभी कुछ नहीं है। नीचे ＋ दबाकर पहला डॉक्यूमेंट रखें।</p></div>`;
+  }else{
+    $("cats").innerHTML=[["all","📚","सभी"],...CATS].map(c=>`<button class="chip ${filt===c[0]?"on":""}" data-k="${c[0]}">${c[1]} ${c[2]} (${n(c[0])})</button>`).join("");
+    $("cats").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filt=b.dataset.k;lim=50;draw()});
+    const q=$("q").value.trim().toLowerCase();
+    const rows=files.filter(f=>(filt==="all"||catOf(f)===filt)&&f.name.toLowerCase().includes(q));
+    $("list").innerHTML=sk?skel(5):rows.length?rows.slice(0,lim).map(rowH).join("")+(rows.length>lim?`<button class="btn" id="more" style="width:100%;margin:6px 0 10px;padding:11px">और दिखाएँ (${rows.length-lim})</button>`:""):`<div class="empty"><div style="font-size:38px">🗂️</div><p>${files.length?"कोई डॉक्यूमेंट नहीं मिला":"अभी कुछ नहीं है।"}</p></div>`;
+  }
+  fillThumbs();
 }
 $("q").oninput=draw;
 $("dYes").onclick=async()=>{$("ovDel").classList.remove("show");try{await api("files/"+delId,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})});files=files.filter(f=>f.id!==delId);saveCache();draw();toast("हटा दिया")}catch(e){fail(e)}};
@@ -437,18 +508,30 @@ $("famAdd").onclick=async()=>{const n=$("famN").value.trim();if(!n){toast("न�
 /* ---------- थंबनेल, प्रिव्यू, नाम बदलना, इंस्टॉल ---------- */
 const thMem={},thF={};let thQ=[],thRun=0,pvF=null,pvTok=0,rnId=null;
 async function makeThumb(id,blob){const bmp=await createImageBitmap(blob);const k=Math.min(1,96/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.6);thMem[id]=u;LS.s("dw_th_"+id,u);return u}
-function setTh(id){const u=thMem[id]||LS.g("dw_th_"+id);if(!u)return false;document.querySelectorAll(`[data-th="${id}"]`).forEach(el=>{el.innerHTML=`<img src="${u}" alt="">`;el.classList.add("th")});return true}
-function fillThumbs(){document.querySelectorAll("[data-th]").forEach(el=>{const id=el.dataset.th,f=files.find(x=>x.id===id);if(!f||!isImg(f)||f._up)return;if(!setTh(id)&&!thF[id]&&(+f.size||0)<4e6&&!thQ.includes(id)){thQ.push(id);pumpTh()}})}
-async function pumpTh(){if(thRun>=2)return;const id=thQ.shift();if(!id)return;thRun++;try{const r=await api("files/"+id+"?alt=media",{raw:true});await makeThumb(id,await r.blob());setTh(id)}catch(e){thF[id]=1}thRun--;pumpTh()}
+function setTh(id,u){document.querySelectorAll(`[data-th="${id}"]`).forEach(el=>{el.innerHTML=`<img src="${u}" alt="" decoding="async">`;el.classList.add("th")})}
+function fillThumbs(){
+  const fm=new Map(files.map(f=>[f.id,f]));
+  document.querySelectorAll("[data-th]:not(.th)").forEach(el=>{
+    const id=el.dataset.th,f=fm.get(id);if(!f||f._up)return;
+    const c=thMem[id]||LS.g("dw_th_"+id);if(c){setTh(id,c);return}
+    if(f.thumbnailLink&&!thF["l"+id]){const u=f.thumbnailLink.replace(/=s\d+$/,"")+"=s112",im=new Image();im.referrerPolicy="no-referrer";im.onload=()=>{thMem[id]=u;setTh(id,u)};im.onerror=()=>{thF["l"+id]=1;queueBlobThumb(f)};im.src=u;return}
+    queueBlobThumb(f);
+  });
+}
+function queueBlobThumb(f){if(!isImg(f)||thF[f.id]||(+f.size||0)>=4e6||thQ.includes(f.id))return;thQ.push(f.id);pumpTh()}
+async function pumpTh(){if(thRun>=2)return;const id=thQ.shift();if(!id)return;thRun++;try{const r=await api("files/"+id+"?alt=media",{raw:true});await makeThumb(id,await r.blob());setTh(id,thMem[id])}catch(e){thF[id]=1}thRun--;pumpTh()}
 const icBig=f=>`<div class="ic" style="margin:14px auto;width:72px;height:72px;font-size:34px">${cat(catOf(f))[1]}</div>`;
 async function openPv(id){
   const f=files.find(x=>x.id===id);if(!f||f._up)return;pvF=f;const my=++pvTok;
   $("pvT").textContent=f.name;$("pvM").textContent=cat(catOf(f))[2]+" · "+size(+f.size||0)+" · "+new Date(f.createdTime).toLocaleDateString("hi-IN");
   const can=(isImg(f)&&(+f.size||0)<15e6)||(isPdf(f)&&(+f.size||0)<25e6);
-  $("pvB").innerHTML=can?'<div class="sk" style="height:220px"></div>':icBig(f);$("ovPv").classList.add("show");if(!can)return;
+  $("pvB").innerHTML=can?'<div class="sk" style="height:220px"></div>':icBig(f);$("ovPv").classList.add("show");
+  const tl=f.thumbnailLink?f.thumbnailLink.replace(/=s\d+$/,"")+"=s1200":"";
+  if(tl){const im=await new Promise(r=>{const i=new Image();i.referrerPolicy="no-referrer";i.onload=()=>r(i);i.onerror=()=>r(null);i.src=tl});if(my!==pvTok)return;if(im){im.className="pv";$("pvB").innerHTML="";$("pvB").appendChild(im);if(isImg(f)||!can)return}}
+  if(!can)return;
   try{
     const b=await (await api("files/"+id+"?alt=media",{raw:true})).blob();if(my!==pvTok)return;
-    if(isImg(f)){$("pvB").innerHTML=`<img class="pv" src="${URL.createObjectURL(b)}" alt="">`;makeThumb(id,b).then(()=>setTh(id)).catch(()=>{})}
+    if(isImg(f)){$("pvB").innerHTML=`<img class="pv" src="${URL.createObjectURL(b)}" alt="">`;makeThumb(id,b).then(u=>setTh(id,u)).catch(()=>{})}
     else{
       await loadPdfJs();const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=PJ+"pdf.worker.min.js";
       const pdf=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise;if(my!==pvTok)return;
@@ -464,9 +547,25 @@ $("pvR").onclick=()=>{rnId=pvF.id;$("rnI").value=pvF.name;$("ovPv").classList.re
 $("rnGo").onclick=async()=>{const n=$("rnI").value.trim().replace(/[\\/]/g,"_");if(!n)return;const f=files.find(x=>x.id===rnId);if(f&&f.name===n){$("ovRn").classList.remove("show");return}
   try{await api("files/"+rnId+"?fields=id,name",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n})});if(f)f.name=n;saveCache();$("ovRn").classList.remove("show");draw();toast("✅ नाम बदल गया")}catch(e){fail(e)}};
 $("rnI").onkeydown=e=>{if(e.key==="Enter")$("rnGo").click()};
-$("nH").onclick=()=>go("home");$("nD").onclick=()=>go("docs","all");$("seeAll").onclick=()=>go("docs","all");
+$("nH").onclick=()=>{if(view==="docs"&&dpush){history.back();return}go("home")};$("nD").onclick=()=>go("docs","all");$("seeAll").onclick=()=>go("docs","all");
+function deleg(el){el.addEventListener("click",e=>{const d=e.target.closest("[data-dl]");if(d){dl(d.dataset.dl);return}const p=e.target.closest("[data-pv]");if(p){openPv(p.dataset.pv);return}if(e.target.closest("#more")){lim+=50;draw()}})}
+deleg($("recent"));deleg($("list"));
+let qt;$("q").oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{lim=50;draw()},120)};
 let pvPdf=null,pvPg=1,pvBusy=false;
 async function pvRender(){if(!pvPdf||pvBusy)return;pvBusy=true;const my=pvTok;try{const pg=await pvPdf.getPage(pvPg),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2,720/v0.width)}),c=$("pvC");if(!c||my!==pvTok)return;c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;$("pvN").textContent=pvPg+" / "+pvPdf.numPages}catch(e){}pvBusy=false}
+/* ---------- बैक बटन: पहले शीट बंद, फिर होम, फिर ऐप से बाहर ---------- */
+const OVS=[...document.querySelectorAll(".ov")];let ovDepth=0,skipPop=0,fromPop=false;
+const mo=new MutationObserver(recs=>{recs.forEach(r=>{const el=r.target,was=(r.oldValue||"").includes("show"),is=el.classList.contains("show");
+  if(is&&!was){history.pushState({ov:el.id},"");ovDepth++}
+  else if(!is&&was){if(fromPop)fromPop=false;else if(ovDepth>0){skipPop++;history.back()}ovDepth=Math.max(0,ovDepth-1)}})});
+OVS.forEach(o=>mo.observe(o,{attributes:true,attributeFilter:["class"],attributeOldValue:true}));
+addEventListener("popstate",()=>{
+  if(skipPop>0){skipPop--;return}
+  const open=OVS.filter(o=>o.classList.contains("show"));
+  if(open.length){fromPop=true;open[open.length-1].classList.remove("show");return}
+  if(view==="docs"){dpush=false;go("home")}
+});
+addEventListener("click",e=>{if(e.target.closest&&e.target.closest("button,.chip,.tile,.item,.nb")){try{navigator.vibrate&&navigator.vibrate(6)}catch(x){}}},true);
 let ip=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e});
 addEventListener("appinstalled",()=>{ip=null;$("hInst").style.display="none";toast("✅ ऐप इंस्टॉल हो गया")});
@@ -474,8 +573,11 @@ if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone))$("
 $("hInst").onclick=async()=>{if(ip){ip.prompt();try{await ip.userChoice}catch(e){}ip=null}else toast("ब्राउज़र मेन्यू (⋮) → “ऐप इंस्टॉल करें” या “Add to Home screen” दबाएँ")};
 if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
-(function(){let skip=0;try{skip=+sessionStorage.getItem("dw_skip")||0}catch(e){}
-  if(fromLogin&&LS.g("dw_pin")&&Date.now()-skip<180000){start()}else lockNow();})();
+(function(){
+  let skip=0,rs=false;try{skip=+sessionStorage.getItem("dw_skip")||0;rs=sessionStorage.getItem("dw_reset")==="1"}catch(e){}
+  if(rs){try{sessionStorage.removeItem("dw_reset")}catch(e){}if(fromLogin&&tok){LS.r("dw_pin");LS.r("dw_n");LS.r("dw_u")}}
+  if(fromLogin&&LS.g("dw_pin")&&Date.now()-skip<180000){start()}else lockNow();
+})();
 </script>
 </body>
 </html>
