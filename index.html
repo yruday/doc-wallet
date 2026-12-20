@@ -95,7 +95,6 @@ body{background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system
 <div class="row"><button class="btn p" id="famAdd">＋ जोड़ें</button></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 const $=id=>document.getElementById(id);
 const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},r:k=>{try{localStorage.removeItem(k)}catch(e){}}};
@@ -141,25 +140,33 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)lockNow.t=D
 $("hLock").onclick=lockNow;
 
 /* ---------- Google login ---------- */
-function initGIS(){tc=google.accounts.oauth2.initTokenClient({client_id:CID,scope:"https://www.googleapis.com/auth/drive.file",
-  callback:r=>{if(r.error){pend&&pend.rej(r);return}tok=r.access_token;exp=Date.now()+r.expires_in*1000;LS.s("dw_in","1");pend&&pend.res(tok)},
-  error_callback:e=>pend&&pend.rej(e)})}
-function getTok(interactive){
-  if(tok&&Date.now()<exp-60000)return Promise.resolve(tok);
-  return new Promise((res,rej)=>{pend={res,rej};setTimeout(()=>rej({error:"timeout"}),20000);try{tc.requestAccessToken({prompt:interactive?"select_account":""})}catch(e){rej(e)}});
+const REDIR=location.origin+location.pathname;
+function goLogin(){
+  const st="dw"+Math.random().toString(36).slice(2);
+  try{sessionStorage.setItem("dw_st",st);sessionStorage.setItem("dw_skip",String(Date.now()))}catch(e){}
+  location.href="https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:CID,redirect_uri:REDIR,response_type:"token",scope:"https://www.googleapis.com/auth/drive.file",include_granted_scopes:"true",state:st,prompt:LS.g("dw_in")?"":"select_account"}).toString();
 }
-async function start(){
+let loginErr="";
+function readHash(){
+  const h=location.hash;if(h.indexOf("access_token")<0&&h.indexOf("error=")<0)return false;
+  const p=new URLSearchParams(h.slice(1));history.replaceState(null,"",location.pathname+location.search);
+  if(p.get("error")){loginErr="लॉगिन नहीं हो पाया: "+p.get("error");return false}
+  let st=null;try{st=sessionStorage.getItem("dw_st")}catch(e){}
+  if(p.get("access_token")&&p.get("state")&&p.get("state")===st){tok=p.get("access_token");exp=Date.now()+(+p.get("expires_in")||3600)*1000;try{sessionStorage.setItem("dw_tok",tok);sessionStorage.setItem("dw_exp",String(exp))}catch(e){}LS.s("dw_in","1");return true}
+  return false;
+}
+const fromLogin=readHash();
+if(!tok){try{const t=sessionStorage.getItem("dw_tok"),e=+sessionStorage.getItem("dw_exp");if(t&&e>Date.now()+60000){tok=t;exp=e}}catch(e){}}
+function getTok(){return tok&&Date.now()<exp-60000?Promise.resolve(tok):Promise.reject({error:"timeout"})}
+function start(){
   if(!CID){show("setup");return}
-  if(!(window.google&&google.accounts&&google.accounts.oauth2)){setTimeout(start,400);return}
-  if(!tc)initGIS();
-  if(tok){load();return}
-  if(LS.g("dw_in")){try{await getTok(false);load();return}catch(e){}}
-  show("login");
+  if(tok&&Date.now()<exp-60000){load();return}
+  $("lerr").textContent=loginErr;show("login");
 }
-$("gIn").onclick=async()=>{$("lerr").textContent="";try{await getTok(true);load()}catch(e){$("lerr").textContent="लॉगिन नहीं हो पाया। पॉप-अप की अनुमति दें और दोबारा कोशिश करें।"}};
+$("gIn").onclick=goLogin;
 $("cidS").onclick=()=>{const v=$("cid").value.trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){toast("सही Client ID चिपकाएँ");return}CID=v;LS.s("dw_cid",v);tc=null;start()};
 $("cidR").onclick=()=>{LS.r("dw_cid");CID=null;tc=null;$("cid").value="";show("setup")};
-$("hOut").onclick=()=>{if(tok&&window.google)try{google.accounts.oauth2.revoke(tok)}catch(e){}tok=null;LS.r("dw_in");root=null;members=[];files=[];show("login")};
+$("hOut").onclick=()=>{if(tok)try{fetch("https://oauth2.googleapis.com/revoke",{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"token="+encodeURIComponent(tok)})}catch(e){}tok=null;try{sessionStorage.removeItem("dw_tok")}catch(e){}LS.r("dw_in");root=null;members=[];files=[];show("login")};
 
 /* ---------- Drive ---------- */
 async function api(p,o={}){const tk=await getTok(false);const r=await fetch("https://www.googleapis.com/drive/v3/"+p,{...o,headers:{Authorization:"Bearer "+tk,...(o.headers||{})}});if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,120));return o.raw?r:r.json()}
@@ -333,7 +340,8 @@ function drawFam(){
 $("famAdd").onclick=async()=>{const n=$("famN").value.trim();if(!n){toast("नाम लिखें");return}
   try{const f=await mk(n.slice(0,20),root,{emoji:famEm});members.push({id:f.id,name:f.name,emoji:famEm});cur=f.id;files=[];$("ovFam").classList.remove("show");draw();toast("✅ "+n+" जुड़ गए")}catch(e){fail(e)}};
 
-lockNow();
+(function(){let skip=0;try{skip=+sessionStorage.getItem("dw_skip")||0}catch(e){}
+  if(fromLogin&&LS.g("dw_pin")&&Date.now()-skip<180000){start()}else lockNow();})();
 </script>
 </body>
 </html>
