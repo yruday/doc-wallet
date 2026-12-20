@@ -5,6 +5,11 @@
 <title>डॉक्यूमेंट वॉलेट</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e7c66">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#f2f4f7;--card:#fff;--tx:#101828;--mu:#667085;--ac:#0e7c66;--ac2:#e6f4f0;--bd:#e4e7ec;--dg:#d92d20;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0d1014;--card:#171b21;--tx:#f2f4f7;--mu:#98a2b3;--ac:#3ecfae;--ac2:#14302a;--bd:#262c35;--dg:#ff7b6b;color-scheme:dark}}
@@ -44,6 +49,22 @@ body{background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system
 .xb{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);color:var(--tx);font-size:17px;cursor:pointer}
 .row{display:flex;gap:8px;margin-top:14px}.row .btn,.row a.btn{flex:1;padding:12px;text-align:center;text-decoration:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--tx);color:var(--bg);padding:9px 15px;border-radius:11px;font-size:13.5px;display:none;z-index:90;max-width:90%;text-align:center}
+
+body{overscroll-behavior-y:contain;-webkit-user-select:none;user-select:none}input{-webkit-user-select:text;user-select:text}
+.btn,.chip,.tile,.item,.hb,.nb,.plus{transition:transform .12s,background .15s}
+.btn:active,.chip:active,.tile:active,.item:active,.hb:active{transform:scale(.96)}
+.sheet{animation:up .24s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(46px);opacity:.5}}
+.ov.show{animation:fd .18s}@keyframes fd{from{opacity:0}}.view{animation:fd .2s}
+.sk{background:linear-gradient(90deg,var(--bd) 25%,var(--ac2) 50%,var(--bd) 75%);background-size:200% 100%;animation:sh 1.2s infinite;border-radius:12px}@keyframes sh{to{background-position:-200% 0}}
+h3{font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center}h3 a{font-size:13px;color:var(--ac);font-weight:600;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:9px 4px;text-align:center;cursor:pointer}.tile .e{font-size:20px}.tile .t{font-size:12px;font-weight:600;margin-top:2px}.tile .c{font-size:11px;color:var(--mu)}
+.ic.th{padding:0;overflow:hidden}.ic img{width:100%;height:100%;object-fit:cover}
+.pv{max-width:100%;max-height:52vh;width:auto;height:auto;display:block;margin:0 auto;border-radius:10px;border:1px solid var(--bd);object-fit:contain}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:5px 12px calc(5px + env(safe-area-inset-bottom));z-index:10}
+.nav>div{max-width:680px;margin:0 auto;display:flex;justify-content:space-around;align-items:center}
+.nb{background:none;border:0;color:var(--mu);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;padding:4px 22px}.nb .e{font-size:18px}.nb.on{color:var(--ac);font-weight:700}
+.plus{width:46px;height:46px;border-radius:50%;background:var(--ac);color:#fff;border:0;font-size:24px;margin-top:-20px;box-shadow:0 6px 16px rgba(14,124,102,.4);cursor:pointer}
 </style>
 </head>
 <body>
@@ -64,15 +85,23 @@ body{background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system
 
 <div id="app" style="display:none"><div class="wrap">
   <div class="top"><div class="brand"><div class="logo">🔐</div><div><b>डॉक्यूमेंट वॉलेट</b><span class="mt" id="acct">Drive से जुड़ा</span></div></div>
-  <div style="display:flex;gap:8px"><button class="hb" id="hLock" aria-label="लॉक">🔒</button><button class="hb" id="hOut" aria-label="लॉगआउट">⎋</button></div></div>
+  <div style="display:flex;gap:8px"><button class="hb" id="hInst" aria-label="ऐप इंस्टॉल करें" style="display:none">📲</button><button class="hb" id="hLock" aria-label="लॉक">🔒</button><button class="hb" id="hOut" aria-label="लॉगआउट">⎋</button></div></div>
   <div class="chips" id="mem"></div>
-  <div class="hero"><div><small id="hT"></small><div class="n" id="hN">0</div></div><div style="text-align:right"><small>कुल साइज़</small><div style="font-weight:700" id="hS">0 KB</div></div></div>
-  <input class="search" id="q" type="search" placeholder="🔍 खोजें…">
-  <div class="chips" id="cats"></div>
-  <div id="list"></div>
-</div><button class="fab" id="add" aria-label="जोड़ें">＋</button></div>
+  <div id="home" class="view">
+    <div class="hero"><div><small id="hT"></small><div class="n" id="hN">0</div></div><div style="text-align:right"><small>कुल साइज़</small><div style="font-weight:700" id="hS">0 KB</div></div></div>
+    <h3>श्रेणियाँ</h3><div class="grid" id="tiles"></div>
+    <h3>हाल में जोड़े गए <a id="seeAll">सभी देखें ›</a></h3><div id="recent"></div>
+  </div>
+  <div id="docsV" class="view" style="display:none">
+    <input class="search" id="q" type="search" placeholder="🔍 खोजें…"><div class="chips" id="cats"></div><div id="list"></div>
+  </div>
+</div>
+<div class="nav"><div><button class="nb on" id="nH"><span class="e">🏠</span>होम</button><button class="plus" id="add" aria-label="जोड़ें">＋</button><button class="nb" id="nD"><span class="e">🗂️</span>डॉक्यूमेंट</button></div></div></div>
 <input type="file" id="file" multiple hidden>
 
+<div class="ov" id="ovPv"><div class="sheet"><button class="xb" data-x="ovPv">✕</button><h2 id="pvT" style="font-size:16px;word-break:break-all"></h2><div class="mt" id="pvM"></div><div id="pvB" style="margin:10px 0"></div>
+<div class="row"><button class="btn" id="pvR">✏️ नाम</button><button class="btn p" id="pvD">⬇️ डाउनलोड</button><button class="btn d" id="pvX">🗑️</button></div></div></div>
+<div class="ov" id="ovRn"><div class="sheet"><button class="xb" data-x="ovRn">✕</button><h2>नाम बदलें</h2><input id="rnI" maxlength="120"><div class="row"><button class="btn p" id="rnGo">सेव करें</button></div></div></div>
 <div class="ov" id="ovAdd"><div class="sheet"><button class="xb" data-x="ovAdd">✕</button><h2 id="addT"></h2>
 <label>श्रेणी</label><select id="addC"></select>
 <div class="row"><button class="btn p" id="addGo">📁 फ़ाइल चुनकर Drive में सेव करें</button></div></div></div>
@@ -166,7 +195,7 @@ function start(){
 $("gIn").onclick=goLogin;
 $("cidS").onclick=()=>{const v=$("cid").value.trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){toast("सही Client ID चिपकाएँ");return}CID=v;LS.s("dw_cid",v);tc=null;start()};
 $("cidR").onclick=()=>{LS.r("dw_cid");CID=null;tc=null;$("cid").value="";show("setup")};
-$("hOut").onclick=()=>{if(tok)try{fetch("https://oauth2.googleapis.com/revoke",{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"token="+encodeURIComponent(tok)})}catch(e){}tok=null;try{sessionStorage.removeItem("dw_tok")}catch(e){}LS.r("dw_in");root=null;members=[];files=[];show("login")};
+$("hOut").onclick=()=>{if(tok)try{fetch("https://oauth2.googleapis.com/revoke",{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"token="+encodeURIComponent(tok)})}catch(e){}tok=null;try{sessionStorage.removeItem("dw_tok")}catch(e){}LS.r("dw_in");LS.r("dw_c");root=null;members=[];files=[];show("login")};
 
 /* ---------- Drive ---------- */
 async function api(p,o={}){const tk=await getTok(false);const r=await fetch("https://www.googleapis.com/drive/v3/"+p,{...o,headers:{Authorization:"Bearer "+tk,...(o.headers||{})}});if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,120));return o.raw?r:r.json()}
@@ -182,10 +211,12 @@ async function loadMembers(){
 }
 async function loadFiles(){
   const r=await api("files?q="+Q(`'${cur}' in parents and mimeType!='${FOLDER}' and trashed=false`)+"&fields=files(id,name,size,mimeType,createdTime,appProperties)&orderBy="+Q("createdTime desc")+"&pageSize=200");
-  files=r.files;
+  files=r.files;saveCache();
 }
 function fail(e){const m=String(e&&(e.message||e.error)||e);if(/401|timeout|popup|access_denied/i.test(m)){tok=null;toast("लॉगिन ख़त्म हो गया, फिर से लॉगिन करें");show("login")}else toast("Drive में गड़बड़: "+m.slice(0,80))}
-async function load(){show("app");draw();try{if(!root)root=await ensureRoot();await loadMembers();draw();await loadFiles();draw()}catch(e){fail(e)}}
+function saveCache(){try{localStorage.setItem("dw_c",JSON.stringify({members,cur,files:files.filter(f=>!f._up)}))}catch(e){}}
+function loadCache(){try{const c=JSON.parse(localStorage.getItem("dw_c"));if(c&&c.members&&c.members.length){members=c.members;cur=c.cur;files=c.files||[]}}catch(e){}}
+async function load(){loadCache();show("app");loadingL=!files.length;draw();try{if(!root)root=await ensureRoot();await loadMembers();draw();await loadFiles()}catch(e){fail(e)}loadingL=false;draw()}
 async function uploadOne(f,c){
   const tk=await getTok(false),mime=f.type||"application/octet-stream";
   const s=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,size,mimeType,createdTime,appProperties",{method:"POST",headers:{Authorization:"Bearer "+tk,"Content-Type":"application/json; charset=UTF-8","X-Upload-Content-Type":mime},body:JSON.stringify({name:f.name,parents:[cur],appProperties:{cat:c}})});
@@ -196,32 +227,47 @@ async function uploadOne(f,c){
 
 /* ---------- UI ---------- */
 function mem(){return members.find(m=>m.id===cur)||{name:"",emoji:""}}
+let view="home",loadingL=false;
+const catOf=f=>f.appProperties&&f.appProperties.cat||"other";
+const skel=n=>Array(n).fill('<div class="sk" style="height:54px;margin-bottom:7px"></div>').join("");
+function rowH(f){const c=cat(catOf(f));return `<div class="item"><div class="ic" data-th="${f.id}">${c[1]}</div><div class="info" data-pv="${f.id}" style="cursor:pointer"><div class="nm">${esc(f.name)}</div><div class="mt">${f._up?"⏳ अपलोड हो रही है…":c[2]+" · "+size(+f.size||0)+" · "+new Date(f.createdTime).toLocaleDateString("hi-IN")}</div></div>${f._up?"":`<button class="btn" data-dl="${f.id}" aria-label="डाउनलोड">⬇️</button>`}</div>`}
+function wireRows(el){el.querySelectorAll("[data-pv]").forEach(b=>b.onclick=()=>openPv(b.dataset.pv));el.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>dl(b.dataset.dl))}
+function go(v,k){view=v;if(k)filt=k;$("home").style.display=v==="home"?"":"none";$("docsV").style.display=v==="docs"?"":"none";$("nH").classList.toggle("on",v==="home");$("nD").classList.toggle("on",v==="docs");draw();scrollTo(0,0)}
+async function pick(id){cur=id;files=[];loadingL=true;draw();try{await loadFiles()}catch(e){fail(e)}loadingL=false;draw()}
 function draw(){
   $("mem").innerHTML=members.map(m=>`<button class="chip ${m.id===cur?"on":""}" data-m="${m.id}">${m.emoji} ${esc(m.name)}</button>`).join("")+`<button class="chip" id="famB">👪 परिवार</button>`;
-  $("mem").querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{cur=b.dataset.m;files=[];draw();try{await loadFiles();draw()}catch(e){fail(e)}});
+  $("mem").querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>pick(b.dataset.m));
   $("famB").onclick=openFam;
   const m=mem();$("hT").textContent=(m.name==="मैं"?"मेरे":m.name+" के")+" डॉक्यूमेंट";
-  $("hN").textContent=files.length;$("hS").textContent=size(files.reduce((a,f)=>a+(+f.size||0),0));
-  const n=k=>k==="all"?files.length:files.filter(f=>(f.appProperties&&f.appProperties.cat||"other")===k).length;
+  $("hN").textContent=files.filter(f=>!f._up).length;$("hS").textContent=size(files.reduce((a,f)=>a+(+f.size||0),0));
+  const n=k=>k==="all"?files.length:files.filter(f=>catOf(f)===k).length;
+  $("tiles").innerHTML=CATS.map(c=>`<div class="tile" data-k="${c[0]}"><div class="e">${c[1]}</div><div class="t">${c[2]}</div><div class="c">${n(c[0])} फ़ाइल</div></div>`).join("");
+  $("tiles").querySelectorAll(".tile").forEach(t=>t.onclick=()=>go("docs",t.dataset.k));
+  const sk=loadingL&&!files.length;
+  $("recent").innerHTML=sk?skel(3):files.length?files.slice(0,3).map(rowH).join(""):`<div class="empty"><div style="font-size:38px">🗂️</div><p>अभी कुछ नहीं है। नीचे ＋ दबाकर पहला डॉक्यूमेंट रखें।</p></div>`;
+  wireRows($("recent"));
   $("cats").innerHTML=[["all","📚","सभी"],...CATS].map(c=>`<button class="chip ${filt===c[0]?"on":""}" data-k="${c[0]}">${c[1]} ${c[2]} (${n(c[0])})</button>`).join("");
   $("cats").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filt=b.dataset.k;draw()});
   const q=$("q").value.trim().toLowerCase();
-  const rows=files.filter(f=>(filt==="all"||(f.appProperties&&f.appProperties.cat||"other")===filt)&&f.name.toLowerCase().includes(q));
-  $("list").innerHTML=rows.length?rows.map(f=>{const c=cat(f.appProperties&&f.appProperties.cat);return `<div class="item"><div class="ic">${c[1]}</div><div class="info"><div class="nm">${esc(f.name)}</div><div class="mt">${c[2]} · ${size(+f.size||0)} · ${new Date(f.createdTime).toLocaleDateString("hi-IN")}</div></div><button class="btn" data-dl="${f.id}" aria-label="डाउनलोड">⬇️</button><button class="btn d" data-del="${f.id}" aria-label="हटाएँ">🗑️</button></div>`}).join(""):`<div class="empty"><div style="font-size:40px">🗂️</div><p>${files.length?"कोई डॉक्यूमेंट नहीं मिला":"अभी कुछ नहीं है। नीचे ＋ दबाकर पहला डॉक्यूमेंट रखें।"}</p></div>`;
-  $("list").querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>dl(b.dataset.dl));
-  $("list").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const f=files.find(x=>x.id===b.dataset.del);delId=f.id;$("dT").textContent="“"+f.name+"” हटाएँ?";$("ovDel").classList.add("show")});
+  const rows=files.filter(f=>(filt==="all"||catOf(f)===filt)&&f.name.toLowerCase().includes(q));
+  $("list").innerHTML=sk?skel(5):rows.length?rows.map(rowH).join(""):`<div class="empty"><div style="font-size:38px">🗂️</div><p>${files.length?"कोई डॉक्यूमेंट नहीं मिला":"अभी कुछ नहीं है।"}</p></div>`;
+  wireRows($("list"));fillThumbs();
 }
 $("q").oninput=draw;
-$("dYes").onclick=async()=>{$("ovDel").classList.remove("show");try{await api("files/"+delId,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})});files=files.filter(f=>f.id!==delId);draw();toast("हटा दिया")}catch(e){fail(e)}};
+$("dYes").onclick=async()=>{$("ovDel").classList.remove("show");try{await api("files/"+delId,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})});files=files.filter(f=>f.id!==delId);saveCache();draw();toast("हटा दिया")}catch(e){fail(e)}};
 $("add").onclick=()=>{$("addT").textContent="डॉक्यूमेंट जोड़ें · "+mem().name;$("ovAdd").classList.add("show")};
 $("addC").innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]} ${c[2]}</option>`).join("");
 $("addGo").onclick=()=>$("file").click();
 $("file").onchange=async e=>{
   const fl=[...e.target.files];e.target.value="";if(!fl.length)return;const c=$("addC").value;$("ovAdd").classList.remove("show");let ok=0;
-  for(let i=0;i<fl.length;i++){toast("⏳ Drive में सेव हो रहा है "+(i+1)+"/"+fl.length+"…");try{files.unshift(await uploadOne(fl[i],c));ok++;draw()}catch(err){fail(err);break}}
+  for(let i=0;i<fl.length;i++){
+    const t={id:"tmp"+Date.now()+i,name:fl[i].name,size:fl[i].size,mimeType:fl[i].type,createdTime:new Date().toISOString(),appProperties:{cat:c},_up:1};
+    files.unshift(t);draw();
+    try{const nf=await uploadOne(fl[i],c);files[files.indexOf(t)]=nf;ok++;if((nf.mimeType||"").startsWith("image/"))makeThumb(nf.id,fl[i]).catch(()=>{});saveCache();draw()}
+    catch(err){files=files.filter(x=>x!==t);draw();fail(err);break}
+  }
   if(ok)toast("✅ "+ok+" फ़ाइल आपकी Drive में सेव हो गई");
 };
-
 /* ---------- डाउनलोड: फ़ॉर्मेट और साइज़ ---------- */
 let dlItem=null,dlFmt="orig",dlSz=0;
 const SZ=[[0,"मूल साइज़"],[51200,"50 KB"],[102400,"100 KB"],[204800,"200 KB"],[512000,"500 KB"],[1048576,"1 MB"],[2097152,"2 MB"],[-1,"अपना साइज़"]];
@@ -339,6 +385,44 @@ function drawFam(){
 }
 $("famAdd").onclick=async()=>{const n=$("famN").value.trim();if(!n){toast("नाम लिखें");return}
   try{const f=await mk(n.slice(0,20),root,{emoji:famEm});members.push({id:f.id,name:f.name,emoji:famEm});cur=f.id;files=[];$("ovFam").classList.remove("show");draw();toast("✅ "+n+" जुड़ गए")}catch(e){fail(e)}};
+
+/* ---------- थंबनेल, प्रिव्यू, नाम बदलना, इंस्टॉल ---------- */
+const thMem={},thF={};let thQ=[],thRun=0,pvF=null,pvTok=0,rnId=null;
+async function makeThumb(id,blob){const bmp=await createImageBitmap(blob);const k=Math.min(1,96/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.6);thMem[id]=u;LS.s("dw_th_"+id,u);return u}
+function setTh(id){const u=thMem[id]||LS.g("dw_th_"+id);if(!u)return false;document.querySelectorAll(`[data-th="${id}"]`).forEach(el=>{el.innerHTML=`<img src="${u}" alt="">`;el.classList.add("th")});return true}
+function fillThumbs(){document.querySelectorAll("[data-th]").forEach(el=>{const id=el.dataset.th,f=files.find(x=>x.id===id);if(!f||!isImg(f)||f._up)return;if(!setTh(id)&&!thF[id]&&(+f.size||0)<4e6&&!thQ.includes(id)){thQ.push(id);pumpTh()}})}
+async function pumpTh(){if(thRun>=2)return;const id=thQ.shift();if(!id)return;thRun++;try{const r=await api("files/"+id+"?alt=media",{raw:true});await makeThumb(id,await r.blob());setTh(id)}catch(e){thF[id]=1}thRun--;pumpTh()}
+const icBig=f=>`<div class="ic" style="margin:14px auto;width:72px;height:72px;font-size:34px">${cat(catOf(f))[1]}</div>`;
+async function openPv(id){
+  const f=files.find(x=>x.id===id);if(!f||f._up)return;pvF=f;const my=++pvTok;
+  $("pvT").textContent=f.name;$("pvM").textContent=cat(catOf(f))[2]+" · "+size(+f.size||0)+" · "+new Date(f.createdTime).toLocaleDateString("hi-IN");
+  const can=(isImg(f)&&(+f.size||0)<15e6)||(isPdf(f)&&(+f.size||0)<25e6);
+  $("pvB").innerHTML=can?'<div class="sk" style="height:220px"></div>':icBig(f);$("ovPv").classList.add("show");if(!can)return;
+  try{
+    const b=await (await api("files/"+id+"?alt=media",{raw:true})).blob();if(my!==pvTok)return;
+    if(isImg(f)){$("pvB").innerHTML=`<img class="pv" src="${URL.createObjectURL(b)}" alt="">`;makeThumb(id,b).then(()=>setTh(id)).catch(()=>{})}
+    else{
+      await loadPdfJs();const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=PJ+"pdf.worker.min.js";
+      const pdf=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise,pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2,720/v0.width)});
+      const c=document.createElement("canvas");c.width=Math.round(v.width);c.height=Math.round(v.height);c.className="pv";const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
+      await pg.render({canvasContext:g,viewport:v}).promise;if(my!==pvTok)return;
+      $("pvB").innerHTML="";$("pvB").appendChild(c);if(pdf.numPages>1){const m=document.createElement("div");m.className="mt";m.style.textAlign="center";m.textContent="पहला पन्ना · कुल "+pdf.numPages+" पन्ने";$("pvB").appendChild(m)}
+    }
+  }catch(e){if(my===pvTok){$("pvB").innerHTML=icBig(f);fail(e)}}
+}
+$("pvD").onclick=()=>{$("ovPv").classList.remove("show");dl(pvF.id)};
+$("pvX").onclick=()=>{delId=pvF.id;$("dT").textContent="“"+pvF.name+"” हटाएँ?";$("ovPv").classList.remove("show");$("ovDel").classList.add("show")};
+$("pvR").onclick=()=>{rnId=pvF.id;$("rnI").value=pvF.name;$("ovPv").classList.remove("show");$("ovRn").classList.add("show");setTimeout(()=>{$("rnI").focus();const d=pvF.name.lastIndexOf(".");try{$("rnI").setSelectionRange(0,d>0?d:pvF.name.length)}catch(e){}},120)};
+$("rnGo").onclick=async()=>{const n=$("rnI").value.trim().replace(/[\\/]/g,"_");if(!n)return;const f=files.find(x=>x.id===rnId);if(f&&f.name===n){$("ovRn").classList.remove("show");return}
+  try{await api("files/"+rnId+"?fields=id,name",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n})});if(f)f.name=n;saveCache();$("ovRn").classList.remove("show");draw();toast("✅ नाम बदल गया")}catch(e){fail(e)}};
+$("rnI").onkeydown=e=>{if(e.key==="Enter")$("rnGo").click()};
+$("nH").onclick=()=>go("home");$("nD").onclick=()=>go("docs","all");$("seeAll").onclick=()=>go("docs","all");
+let ip=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e});
+addEventListener("appinstalled",()=>{ip=null;$("hInst").style.display="none";toast("✅ ऐप इंस्टॉल हो गया")});
+if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone))$("hInst").style.display="";
+$("hInst").onclick=async()=>{if(ip){ip.prompt();try{await ip.userChoice}catch(e){}ip=null}else toast("ब्राउज़र मेन्यू (⋮) → “ऐप इंस्टॉल करें” या “Add to Home screen” दबाएँ")};
+if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 (function(){let skip=0;try{skip=+sessionStorage.getItem("dw_skip")||0}catch(e){}
   if(fromLogin&&LS.g("dw_pin")&&Date.now()-skip<180000){start()}else lockNow();})();
