@@ -90,6 +90,12 @@ html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callo
 .pad button:active{transform:scale(.9);background:var(--ac2)}
 @media (max-height:700px){.pad{grid-template-columns:repeat(3,64px);gap:8px 18px}.pad button{width:64px;height:64px;font-size:24px}.lkh{padding-bottom:36px}}
 #lock{transition:opacity .28s,transform .28s}#lock.out{opacity:0;transform:translateY(-16px);pointer-events:none}
+#hdr{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -14px 8px;padding:6px 14px 2px;transition:box-shadow .25s}
+#hdr.sh{box-shadow:0 6px 16px rgba(16,24,40,.14)}
+.top{position:static;margin:0 0 4px;padding:2px 0;background:none}
+#sbar{display:none}#sbar.on{display:block}
+.item.rv{opacity:0;transform:translateY(18px)}.item.rv.in{opacity:1;transform:none;transition:opacity .4s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+html{scroll-behavior:smooth}
 </style>
 </head>
 <body>
@@ -112,16 +118,19 @@ html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callo
 </div></div>
 
 <div id="app" style="display:none"><div class="wrap">
+  <div id="hdr">
   <div class="top"><div class="brand"><div class="logo">🔐</div><div><b>डॉक्यूमेंट वॉलेट</b><span class="mt" id="acct">Drive से जुड़ा</span></div></div>
   <div style="display:flex;gap:8px"><button class="hb" id="hInst" aria-label="ऐप इंस्टॉल करें" style="display:none">📲</button><button class="hb" id="hKey" aria-label="PIN बदलें">🔑</button><button class="hb" id="hLock" aria-label="लॉक">🔒</button><button class="hb" id="hOut" aria-label="लॉगआउट">⎋</button></div></div>
   <div class="chips" id="mem"></div>
+  <div id="sbar"><input class="search" id="q" type="search" placeholder="🔍 खोजें…"><div class="chips" id="cats"></div></div>
+  </div>
   <div id="home" class="view">
     <div class="hero"><div><small id="hT"></small><div class="n" id="hN">0</div></div><div style="text-align:right"><small>कुल साइज़</small><div style="font-weight:700" id="hS">0 KB</div></div></div>
     <h3>श्रेणियाँ</h3><div class="grid" id="tiles"></div>
     <h3>हाल में जोड़े गए <a id="seeAll">सभी देखें ›</a></h3><div id="recent"></div>
   </div>
   <div id="docsV" class="view" style="display:none">
-    <input class="search" id="q" type="search" placeholder="🔍 खोजें…"><div class="chips" id="cats"></div><div id="list"></div>
+    <div id="list"></div>
   </div>
 </div>
 <div class="nav"><div><button class="nb on" id="nH"><span class="e">🏠</span>होम</button><button class="plus" id="add" aria-label="जोड़ें">＋</button><button class="nb" id="nD"><span class="e">🗂️</span>डॉक्यूमेंट</button></div></div></div>
@@ -137,7 +146,7 @@ html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callo
 <div class="ov" id="ovDl"><div class="sheet"><button class="xb" data-x="ovDl">✕</button><h2>डाउनलोड विकल्प</h2><div class="nm" id="dlT"></div><div class="mt" id="dlM"></div>
 <div id="dlOpts"><div id="dlFW"><label>फ़ॉर्मेट</label><div class="chips" id="dlF" style="flex-wrap:wrap"></div></div>
 <div id="dlPW" style="display:none"><label>पन्ने</label><div class="chips" id="dlP" style="flex-wrap:wrap"></div><input id="dlPn" type="number" min="1" value="1" inputmode="numeric" placeholder="पन्ना नंबर" style="display:none;margin-bottom:6px"></div>
-<div id="dlGW" style="display:none"><label>रंग</label><div class="chips" id="dlG" style="flex-wrap:wrap"></div></div>
+<div id="dlGW" style="display:none"><label>तरीका</label><div class="chips" id="dlG" style="flex-wrap:wrap"></div></div>
 <label>साइज़ (लगभग)</label><div class="chips" id="dlS" style="flex-wrap:wrap"></div>
 <div id="dlC" style="display:none;gap:8px"><input id="dlV" type="number" inputmode="decimal" min="1" placeholder="जैसे 300" style="flex:1;min-width:0"><select id="dlU" style="width:90px"><option>KB</option><option>MB</option></select></div></div>
 <div class="mt" id="dlNo" style="display:none;margin-top:10px">इस तरह की फ़ाइल का फ़ॉर्मेट और साइज़ बदला नहीं जा सकता, वह मूल रूप में ही आएगी। फ़ोटो और PDF के लिए साइज़ चुन सकते हैं।</div>
@@ -301,10 +310,10 @@ function mem(){return members.find(m=>m.id===cur)||{name:"",emoji:""}}
 let view="home",loadingL=false;
 const catOf=f=>f.appProperties&&f.appProperties.cat||"other";
 const skel=n=>Array(n).fill('<div class="sk" style="height:54px;margin-bottom:7px"></div>').join("");
-function rowH(f){const c=cat(catOf(f));return `<div class="item"><div class="ic" data-th="${f.id}">${c[1]}</div><div class="info" data-pv="${f.id}" style="cursor:pointer"><div class="nm">${esc(f.name)}</div><div class="mt">${f._up?"⏳ अपलोड हो रही है…":c[2]+" · "+size(+f.size||0)+" · "+new Date(f.createdTime).toLocaleDateString("hi-IN")}</div></div>${f._up?"":`<button class="btn" data-dl="${f.id}" aria-label="डाउनलोड">⬇️</button>`}</div>`}
+function rowH(f){const c=cat(catOf(f));return `<div class="item${seen.has(f.id)||!HAS_IO?"":" rv"}" data-id="${f.id}"><div class="ic" data-th="${f.id}">${c[1]}</div><div class="info" data-pv="${f.id}" style="cursor:pointer"><div class="nm">${esc(f.name)}</div><div class="mt">${f._up?"⏳ अपलोड हो रही है…":c[2]+" · "+size(+f.size||0)+" · "+new Date(f.createdTime).toLocaleDateString("hi-IN")}</div></div>${f._up?"":`<button class="btn" data-dl="${f.id}" aria-label="डाउनलोड">⬇️</button>`}</div>`}
 function wireRows(){}
 let lim=50,dpush=false;
-function go(v,k){if(v==="docs"&&view!=="docs"){history.pushState({v:1},"");dpush=true}view=v;lim=50;if(k)filt=k;$("home").style.display=v==="home"?"":"none";$("docsV").style.display=v==="docs"?"":"none";$("nH").classList.toggle("on",v==="home");$("nD").classList.toggle("on",v==="docs");draw();scrollTo(0,0)}
+function go(v,k){if(v==="docs"&&view!=="docs"){history.pushState({v:1},"");dpush=true}view=v;lim=50;$("sbar").classList.toggle("on",v==="docs");if(k)filt=k;$("home").style.display=v==="home"?"":"none";$("docsV").style.display=v==="docs"?"":"none";$("nH").classList.toggle("on",v==="home");$("nD").classList.toggle("on",v==="docs");draw();scrollTo(0,0)}
 async function pick(id){cur=id;files=[];loadingL=true;draw();try{await loadFiles()}catch(e){fail(e)}loadingL=false;draw()}
 function draw(){
   $("mem").innerHTML=members.map(m=>`<button class="chip ${m.id===cur?"on":""}" data-m="${m.id}">${m.emoji} ${esc(m.name)}</button>`).join("")+`<button class="chip" id="famB">👪 परिवार</button>`;
@@ -325,7 +334,7 @@ function draw(){
     const rows=files.filter(f=>(filt==="all"||catOf(f)===filt)&&f.name.toLowerCase().includes(q));
     $("list").innerHTML=sk?skel(5):rows.length?rows.slice(0,lim).map(rowH).join("")+(rows.length>lim?`<button class="btn" id="more" style="width:100%;margin:6px 0 10px;padding:11px">और दिखाएँ (${rows.length-lim})</button>`:""):`<div class="empty"><div style="font-size:38px">🗂️</div><p>${files.length?"कोई डॉक्यूमेंट नहीं मिला":"अभी कुछ नहीं है।"}</p></div>`;
   }
-  fillThumbs();
+  fillThumbs();revealRows();
 }
 $("q").oninput=draw;
 $("dYes").onclick=async()=>{$("ovDel").classList.remove("show");try{await api("files/"+delId,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})});files=files.filter(f=>f.id!==delId);saveCache();draw();toast("हटा दिया")}catch(e){fail(e)}};
@@ -343,7 +352,7 @@ $("file").onchange=async e=>{
   if(ok)toast("✅ "+ok+" फ़ाइल आपकी Drive में सेव हो गई");
 };
 /* ---------- डाउनलोड: फ़ॉर्मेट और साइज़ ---------- */
-let dlItem=null,dlFmt="orig",dlSz=0,dlPm="all",dlGray=true;
+let dlItem=null,dlFmt="orig",dlSz=0,dlPm="all",dlMode="bw";
 const FMP=[["orig","PDF"],["jpg","JPG"],["png","PNG"]];
 const SZ=[[0,"मूल साइज़"],[51200,"50 KB"],[102400,"100 KB"],[204800,"200 KB"],[512000,"500 KB"],[1048576,"1 MB"],[2097152,"2 MB"],[-1,"अपना साइज़"]];
 const FM=[["orig","मूल"],["jpg","JPG"],["png","PNG"],["webp","WebP"],["pdf","PDF"]];
@@ -351,7 +360,7 @@ const isImg=f=>(f.mimeType||"").startsWith("image/"),isPdf=f=>f.mimeType==="appl
 function dl(id){
   dlItem=files.find(x=>x.id===id);dlFmt="orig";dlSz=0;
   $("dlT").textContent=dlItem.name;$("dlM").textContent="मूल साइज़: "+size(+dlItem.size||0);
-  const c=canShrink(dlItem);$("dlOpts").style.display=c?"":"none";$("dlNo").style.display=c?"none":"";$("dlFW").style.display=canShrink(dlItem)?"":"none";dlPm="all";dlGray=true;
+  const c=canShrink(dlItem);$("dlOpts").style.display=c?"":"none";$("dlNo").style.display=c?"none":"";$("dlFW").style.display=canShrink(dlItem)?"":"none";dlPm="all";dlMode="bw";
   drawDl();$("ovDl").classList.add("show");
 }
 function drawDl(){
@@ -361,8 +370,9 @@ function drawDl(){
   const pdfI=isPdf(dlItem);$("dlPW").style.display=pdfI&&dlFmt!=="orig"?"":"none";$("dlGW").style.display=pdfI&&dlFmt==="orig"?"":"none";
   $("dlP").innerHTML=[["all","सभी पन्ने (ZIP)"],["one","एक पन्ना"]].map(z=>`<button class="chip ${dlPm===z[0]?"on":""}" data-p="${z[0]}">${z[1]}</button>`).join("");
   $("dlP").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{dlPm=b.dataset.p;drawDl()});$("dlPn").style.display=dlPm==="one"?"":"none";
-  $("dlG").innerHTML=[[1,"⚫ ग्रे (टेक्स्ट के लिए बेहतर)"],[0,"🎨 रंगीन"]].map(z=>`<button class="chip ${(dlGray?1:0)===z[0]?"on":""}" data-g="${z[0]}">${z[1]}</button>`).join("");
-  $("dlG").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{dlGray=b.dataset.g==="1";drawDl()});
+  $("dlG").innerHTML=[["bw","⚫ साफ़ B&W (स्कैन/टेबल के लिए सबसे अच्छा)"],["gray","🩶 ग्रे"],["color","🎨 रंगीन"],["keep","📄 टेक्स्ट बना रहे (हल्की कमी)"]].map(z=>`<button class="chip ${dlMode===z[0]?"on":""}" data-g="${z[0]}">${z[1]}</button>`).join("");
+  $("dlG").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{dlMode=b.dataset.g;drawDl()});
+  const keepM=pdfI&&dlFmt==="orig"&&dlMode==="keep";$("dlS").style.display=keepM?"none":"";if(keepM)$("dlC").style.display="none";
   $("dlF").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{dlFmt=b.dataset.f;drawDl()});
   $("dlS").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{dlSz=+b.dataset.s;drawDl()});
 }
@@ -376,7 +386,8 @@ function makePDFn(P){
   obj(2,`<< /Type /Pages /Kids [${P.map((_,i)=>(3+3*i)+" 0 R").join(" ")}] /Count ${n} >>`);
   P.forEach((p,i)=>{const a=3+3*i;
     obj(a,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${p.pw} ${p.ph}] /Resources << /XObject << /Im0 ${a+1} 0 R >> >> /Contents ${a+2} 0 R >>`);
-    xr[a+1]=off;s(`${a+1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);add(p.jpg);s("\nendstream\nendobj\n");
+    const dat=p.flate||p.jpg,dict=p.flate?"/ColorSpace /DeviceGray /BitsPerComponent 1 /Filter /FlateDecode":"/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode";
+    xr[a+1]=off;s(`${a+1} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} ${dict} /Length ${dat.length} >>\nstream\n`);add(dat);s("\nendstream\nendobj\n");
     const c=`q ${p.pw} 0 0 ${p.ph} 0 0 cm /Im0 Do Q`;obj(a+2,`<< /Length ${c.length} >>\nstream\n${c}\nendstream`)});
   const N=3+3*n,xo=off;s(`xref\n0 ${N}\n0000000000 65535 f \n`);
   for(let i=1;i<N;i++)s(String(xr[i]).padStart(10,"0")+" 00000 n \n");
@@ -413,12 +424,52 @@ async function convertImg(b,f,fmt,T){
 }
 const PJ="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
 function loadPdfJs(){return new Promise((ok,no)=>{if(window.pdfjsLib)return ok();const s=document.createElement("script");s.src=PJ+"pdf.min.js";s.onload=ok;s.onerror=()=>no(new Error("!PDF टूल लोड नहीं हो पाया। इंटरनेट जाँचें।"));document.head.appendChild(s)})}
-async function convertPdf(b,f,T,gray){
+const PL="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js";
+function loadPdfLib(){return new Promise((ok,no)=>{if(window.PDFLib)return ok();const s=document.createElement("script");s.src=PL;s.onload=ok;s.onerror=()=>no(new Error("!PDF टूल लोड नहीं हो पाया। इंटरनेट जाँचें।"));document.head.appendChild(s)})}
+async function optimizePdf(b,f){
+  const base=f.name.replace(/\.[^.]+$/,"");await loadPdfLib();
+  const doc=await PDFLib.PDFDocument.load(await b.arrayBuffer(),{ignoreEncryption:true,updateMetadata:false});
+  const out=new Blob([await doc.save({useObjectStreams:true})],{type:"application/pdf"});
+  if(out.size>=b.size*0.98)return {blob:b,name:f.name,note:" (इस PDF में और कमी संभव नहीं थी, मूल फ़ाइल दी गई। ज़्यादा कमी के लिए “साफ़ B&W” चुनिए)"};
+  return {blob:out,name:base+".pdf",note:" (टेक्स्ट वैसा ही रहा, "+Math.round((1-out.size/b.size)*100)+"% कम)"};
+}
+async function toBW(g,w,h){
+  const d=g.getImageData(0,0,w,h).data,hist=new Uint32Array(256),gr=new Uint8Array(w*h);
+  for(let i=0,j=0;i<d.length;i+=4,j++){const v=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8;gr[j]=v;hist[v]++}
+  const N=w*h;let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+  let sB=0,wB=0,mx=0,th=150;
+  for(let t=0;t<256;t++){wB+=hist[t];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=t*hist[t];const mB=sB/wB,mF=(sum-sB)/wF,bt=wB*wF*(mB-mF)*(mB-mF);if(bt>mx){mx=bt;th=t}}
+  th=Math.min(Math.max(th+12,125),215);
+  const rb=(w+7)>>3,out=new Uint8Array(rb*h);
+  for(let y=0;y<h;y++){const o=y*rb,r=y*w;for(let x=0;x<w;x++){if(gr[r+x]>th)out[o+(x>>3)]|=128>>(x&7)}for(let x=w;x<rb*8;x++)out[o+(x>>3)]|=128>>(x&7)}
+  const cs=new Blob([out]).stream().pipeThrough(new CompressionStream("deflate"));
+  return new Uint8Array(await new Response(cs).arrayBuffer());
+}
+async function bwPdf(pdf,T,base){
+  if(typeof CompressionStream==="undefined")throw new Error("!इस ब्राउज़र में B&W तरीका नहीं चलता, “ग्रे” चुनिए।");
+  const n=pdf.numPages;let best=null,fit=false;
+  for(const sc of [2.6,2.1,1.7,1.4]){
+    const P=[];let tot=600+500*n;
+    for(let i=1;i<=n;i++){
+      await nap();const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(sc,2400/Math.max(v0.width,v0.height))});
+      const c=document.createElement("canvas");c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext("2d",{willReadFrequently:true});g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
+      await pg.render({canvasContext:g,viewport:v}).promise;
+      const fl=await toBW(g,c.width,c.height);P.push({flate:fl,w:c.width,h:c.height,pw:Math.round(v0.width*100)/100,ph:Math.round(v0.height*100)/100});tot+=fl.length;c.width=c.height=0;
+    }
+    best=P;if(!T||tot<=T){fit=true;break}
+  }
+  const blob=makePDFn(best);
+  return {blob,name:base+".pdf",note:" (साफ़ B&W, टेक्स्ट कॉपी नहीं होगा)"+(!fit&&T?" · माँगा साइज़ इतने पन्नों के लिए बहुत कम था, इतना ही बन सका":"")};
+}
+async function convertPdf(b,f,T,mode){
+  if(mode==="keep")return optimizePdf(b,f);
   const base=f.name.replace(/\.[^.]+$/,"");
   if(b.size<=T)return {blob:b,name:f.name,note:" (फ़ाइल पहले से इस साइज़ के भीतर थी)"};
   await loadPdfJs();const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=PJ+"pdf.worker.min.js";
   const pdf=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer())}).promise;
   if(pdf.numPages>30)throw new Error("!इस PDF में 30 से ज़्यादा पन्ने हैं, इसे यहाँ छोटा नहीं किया जा सकता।");
+  if(mode==="bw")return bwPdf(pdf,T,base);
+  const gray=mode==="gray";
   const pages=[];
   for(let i=1;i<=pdf.numPages;i++){
     const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(1.8,1600/Math.max(v0.width,v0.height))});
@@ -479,8 +530,8 @@ async function runDl(){
   try{
     const r=await api("files/"+f.id+"?alt=media",{raw:true});const b=await r.blob();
     let out={blob:b,name:f.name,note:""};
-    if(canShrink(f)&&(T||dlFmt!=="orig")){
-      out=await Promise.race([isImg(f)?convertImg(b,f,dlFmt,T):dlFmt!=="orig"?pdfToImages(b,f,dlFmt,T,dlPm,+$("dlPn").value||1):convertPdf(b,f,T,dlGray),new Promise((_,no)=>setTimeout(()=>no(new Error("!बहुत देर लग रही है, थोड़ा बड़ा साइज़ चुनकर दोबारा कोशिश करें।")),150000))]);
+    if(canShrink(f)&&(T||dlFmt!=="orig"||(isPdf(f)&&dlMode==="keep"))){
+      out=await Promise.race([isImg(f)?convertImg(b,f,dlFmt,T):dlFmt!=="orig"?pdfToImages(b,f,dlFmt,T,dlPm,+$("dlPn").value||1):convertPdf(b,f,T,dlMode),new Promise((_,no)=>setTimeout(()=>no(new Error("!बहुत देर लग रही है, थोड़ा बड़ा साइज़ चुनकर दोबारा कोशिश करें।")),150000))]);
     }
     $("ovDl").classList.remove("show");showSave(out.blob,out.name,out.note);
   }catch(e){const m=e&&e.message||"";if(m[0]==="!")toast(m.slice(1));else if(m==="fmt")toast("यह फ़ॉर्मेट आपके ब्राउज़र में नहीं बन सकता, JPG चुनें।");else fail(e)}
@@ -551,6 +602,16 @@ $("nH").onclick=()=>{if(view==="docs"&&dpush){history.back();return}go("home")};
 function deleg(el){el.addEventListener("click",e=>{const d=e.target.closest("[data-dl]");if(d){dl(d.dataset.dl);return}const p=e.target.closest("[data-pv]");if(p){openPv(p.dataset.pv);return}if(e.target.closest("#more")){lim+=50;draw()}})}
 deleg($("recent"));deleg($("list"));
 let qt;$("q").oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{lim=50;draw()},120)};
+var seen=new Set(),HAS_IO="IntersectionObserver" in window,rvIO=null,moreIO=null;
+function revealRows(){
+  if(!HAS_IO)return;
+  if(!rvIO)rvIO=new IntersectionObserver(es=>{let k=0;es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target;el.style.transitionDelay=(k++*45)+"ms";el.classList.add("in");seen.add(el.dataset.id);rvIO.unobserve(el);
+    el.addEventListener("transitionend",()=>{el.classList.remove("rv","in");el.style.transitionDelay=""},{once:true})})},{rootMargin:"0px 0px -3% 0px",threshold:.05});
+  document.querySelectorAll(".item.rv:not(.in)").forEach(el=>rvIO.observe(el));
+  const mb=$("more");
+  if(mb){if(!moreIO)moreIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){moreIO.disconnect();lim+=50;draw()}},{rootMargin:"300px"});moreIO.disconnect();moreIO.observe(mb)}
+}
+let sct=false;addEventListener("scroll",()=>{if(sct)return;sct=true;requestAnimationFrame(()=>{sct=false;$("hdr").classList.toggle("sh",scrollY>6)})},{passive:true});
 let pvPdf=null,pvPg=1,pvBusy=false;
 async function pvRender(){if(!pvPdf||pvBusy)return;pvBusy=true;const my=pvTok;try{const pg=await pvPdf.getPage(pvPg),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2,720/v0.width)}),c=$("pvC");if(!c||my!==pvTok)return;c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;$("pvN").textContent=pvPg+" / "+pvPdf.numPages}catch(e){}pvBusy=false}
 /* ---------- बैक बटन: पहले शीट बंद, फिर होम, फिर ऐप से बाहर ---------- */
