@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script>try{var _t=localStorage.getItem("dw_th");if(_t&&_t!=="auto")document.documentElement.dataset.theme=_t}catch(e){}</script>
 <style>
 :root{--bg:#f2f4f7;--card:#fff;--tx:#101828;--mu:#667085;--ac:#0e7c66;--ac2:#e6f4f0;--bd:#e4e7ec;--dg:#d92d20;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0d1014;--card:#171b21;--tx:#f2f4f7;--mu:#98a2b3;--ac:#3ecfae;--ac2:#14302a;--bd:#262c35;--dg:#ff7b6b;color-scheme:dark}}
@@ -71,7 +72,7 @@ h3{font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;a
 .plus{width:46px;height:46px;border-radius:50%;background:var(--ac);color:#fff;border:0;font-size:24px;margin-top:-20px;box-shadow:0 6px 16px rgba(14,124,102,.4);cursor:pointer}
 .pgn{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}.pgn span{min-width:64px;text-align:center;font-weight:600}
 .item{content-visibility:auto;contain-intrinsic-size:auto 56px}
-html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callout:none}
+html,body{overscroll-behavior-y:contain;touch-action:manipulation;-webkit-touch-callout:none}
 .top{position:sticky;top:0;z-index:6;background:var(--bg);margin:0 -14px 6px;padding:8px 14px}
 .item .ic img,.pv{-webkit-user-drag:none;-webkit-touch-callout:none}.item .ic img{pointer-events:none}
 .lkw{width:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;min-height:100%}
@@ -96,6 +97,23 @@ html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-touch-callo
 #sbar{display:none}#sbar.on{display:block}
 .item.rv{opacity:0;transform:translateY(18px)}.item.rv.in{opacity:1;transform:none;transition:opacity .4s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
 html{scroll-behavior:smooth}
+
+:root[data-theme="dark"]{--bg:#0d1014;--card:#171b21;--tx:#f2f4f7;--mu:#98a2b3;--ac:#3ecfae;--ac2:#14302a;--bd:#262c35;--dg:#ff7b6b;color-scheme:dark}
+:root[data-theme="light"]{--bg:#f2f4f7;--card:#fff;--tx:#101828;--mu:#667085;--ac:#0e7c66;--ac2:#e6f4f0;--bd:#e4e7ec;--dg:#d92d20;color-scheme:light}
+#ovSet{align-items:stretch;justify-content:flex-end}
+.drawer{background:var(--card);width:min(88vw,360px);height:100%;overflow:auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));border-radius:20px 0 0 20px;animation:slin .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes slin{from{transform:translateX(44px);opacity:.4}}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:6px 0 10px;font-size:18px}
+.dh button{width:36px;height:36px;border-radius:50%;border:0;background:var(--bg);color:var(--tx);font-size:17px;cursor:pointer}
+.sec{border-top:1px solid var(--bd);padding:12px 0 8px}.st{font-size:12px;color:var(--mu);font-weight:700;margin-bottom:8px}.st2{font-size:12.5px;color:var(--mu);margin:8px 0 6px}
+.drawer .chips{flex-wrap:wrap}
+.mi{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--tx);font-size:15px;padding:11px 4px;border-radius:10px;cursor:pointer;text-align:left}.mi:active{background:var(--bg)}.mi.dg{color:var(--dg)}
+.swr{display:flex;align-items:center;justify-content:space-between;padding:8px 4px;font-size:15px}.swr input{width:44px;height:24px;accent-color:var(--ac)}
+.fline{display:flex;justify-content:space-between;align-items:center;background:var(--ac2);color:var(--ac);border-radius:10px;padding:7px 12px;margin-bottom:8px;font-size:13px;font-weight:600}.fline a{text-decoration:underline;cursor:pointer}
+.hb.dot{position:relative}.hb.dot::after{content:"";position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:var(--dg);border:2px solid var(--bg)}
+.ver{text-align:center;color:var(--mu);font-size:11.5px;margin-top:10px}
+#ptr{position:fixed;left:50%;top:80px;margin-left:-20px;width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:0 4px 14px rgba(16,24,40,.22);display:flex;align-items:center;justify-content:center;z-index:5;transform:translateY(-60px);opacity:0;pointer-events:none}
+#ptr svg{width:22px;height:22px;stroke:var(--ac);fill:none}#ptr.spin svg{animation:spn .8s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -120,7 +138,7 @@ html{scroll-behavior:smooth}
 <div id="app" style="display:none"><div class="wrap">
   <div id="hdr">
   <div class="top"><div class="brand"><div class="logo">🔐</div><div><b>डॉक्यूमेंट वॉलेट</b><span class="mt" id="acct">Drive से जुड़ा</span></div></div>
-  <div style="display:flex;gap:8px"><button class="hb" id="hInst" aria-label="ऐप इंस्टॉल करें" style="display:none">📲</button><button class="hb" id="hKey" aria-label="PIN बदलें">🔑</button><button class="hb" id="hLock" aria-label="लॉक">🔒</button><button class="hb" id="hOut" aria-label="लॉगआउट">⎋</button></div></div>
+  <button class="hb" id="hMenu" aria-label="मेन्यू और सेटिंग्स"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   <div class="chips" id="mem"></div>
   <div id="sbar"><input class="search" id="q" type="search" placeholder="🔍 खोजें…"><div class="chips" id="cats"></div></div>
   </div>
@@ -161,9 +179,20 @@ html{scroll-behavior:smooth}
 <div class="ov" id="ovFam"><div class="sheet"><button class="xb" data-x="ovFam">✕</button><h2>परिवार के सदस्य</h2><div id="famL"></div>
 <label>नया सदस्य</label><input id="famN" placeholder="नाम, जैसे: माँ" maxlength="20"><div class="chips" id="famE" style="margin-top:8px"></div>
 <div class="row"><button class="btn p" id="famAdd">＋ जोड़ें</button></div></div></div>
+<div class="ov" id="ovSet"><div class="drawer">
+<div class="dh"><b>⚙️ सेटिंग्स</b><button data-x="ovSet" aria-label="बंद करें">✕</button></div>
+<div class="sec"><div class="st">क्रम (Sort)</div><div class="chips" id="sSort"></div></div>
+<div class="sec"><div class="st">फ़िल्टर</div><div class="st2">फ़ाइल का प्रकार</div><div class="chips" id="sType"></div><div class="st2">साइज़</div><div class="chips" id="sSize"></div><div class="st2">तारीख</div><div class="chips" id="sDate"></div>
+<div class="row"><button class="btn" id="sReset">रीसेट</button><button class="btn p" id="sShow">परिणाम देखें</button></div></div>
+<div class="sec"><div class="st">सुरक्षा</div><button class="mi" id="hKey">🔑 PIN बदलें</button><button class="mi" id="hLock">🔒 अभी लॉक करें</button><div class="st2">ऑटो-लॉक (ऐप छोड़ने के बाद)</div><div class="chips" id="sLock"></div></div>
+<div class="sec"><div class="st">दिखावट</div><div class="chips" id="sTheme"></div><label class="swr"><span>🖼️ फ़ोटो थंबनेल दिखाएँ</span><input type="checkbox" id="sTn"></label></div>
+<div class="sec"><div class="st">ऐप</div><button class="mi" id="mFam">👪 परिवार के सदस्य</button><button class="mi" id="mRef">🔄 सूची ताज़ा करें</button><button class="mi" id="mDrv">📂 Drive में फ़ोल्डर खोलें</button><button class="mi" id="mClr">🧹 कैश साफ़ करें</button><button class="mi" id="hInst" style="display:none">📲 ऐप इंस्टॉल करें</button><button class="mi dg" id="hOut">⎋ लॉगआउट</button></div>
+<div class="ver">डॉक्यूमेंट वॉलेट · आपका डेटा आपकी Google Drive में</div>
+</div></div>
 <div class="ov" id="ovFp" style="z-index:110"><div class="sheet"><h2>PIN भूल गए?</h2>
 <p style="margin:0;font-size:14px">सुरक्षा के लिए आपको Google का पासवर्ड दोबारा डालना होगा। उसके बाद आप नया PIN बना सकेंगे। आपके डॉक्यूमेंट Drive में सुरक्षित रहेंगे, कुछ नहीं हटेगा।</p>
 <div class="row"><button class="btn" id="fpNo">नहीं</button><button class="btn p" id="fpGo">आगे बढ़ें</button></div></div></div>
+<div id="ptr"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -223,7 +252,7 @@ $("pad").onclick=async e=>{
     }
   }finally{busy=false}
 };
-document.addEventListener("visibilitychange",()=>{if(document.hidden)lockNow.t=Date.now();else if(lockNow.t&&Date.now()-lockNow.t>60000&&$("lock").style.display!=="flex"&&$("setup").style.display!=="flex")lockNow()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)lockNow.t=Date.now();else if(lockNow.t&&Date.now()-lockNow.t>=autoLockMs()&&$("lock").style.display!=="flex"&&$("setup").style.display!=="flex")lockNow()});
 $("hLock").onclick=lockNow;
 $("hKey").onclick=()=>{chg=true;pm="c0";buf="";show("lock");pd()};
 $("lkC").onclick=()=>{chg=false;show("app")};
@@ -313,7 +342,7 @@ const skel=n=>Array(n).fill('<div class="sk" style="height:54px;margin-bottom:7p
 function rowH(f){const c=cat(catOf(f));return `<div class="item${seen.has(f.id)||!HAS_IO?"":" rv"}" data-id="${f.id}"><div class="ic" data-th="${f.id}">${c[1]}</div><div class="info" data-pv="${f.id}" style="cursor:pointer"><div class="nm">${esc(f.name)}</div><div class="mt">${f._up?"⏳ अपलोड हो रही है…":c[2]+" · "+size(+f.size||0)+" · "+new Date(f.createdTime).toLocaleDateString("hi-IN")}</div></div>${f._up?"":`<button class="btn" data-dl="${f.id}" aria-label="डाउनलोड">⬇️</button>`}</div>`}
 function wireRows(){}
 let lim=50,dpush=false;
-function go(v,k){if(v==="docs"&&view!=="docs"){history.pushState({v:1},"");dpush=true}view=v;lim=50;$("sbar").classList.toggle("on",v==="docs");if(k)filt=k;$("home").style.display=v==="home"?"":"none";$("docsV").style.display=v==="docs"?"":"none";$("nH").classList.toggle("on",v==="home");$("nD").classList.toggle("on",v==="docs");draw();scrollTo(0,0)}
+function go(v,k){if(v==="docs"&&view!=="docs"){history.pushState({v:"docs",d:openCount()},"")}view=v;lim=50;$("sbar").classList.toggle("on",v==="docs");if(k)filt=k;$("home").style.display=v==="home"?"":"none";$("docsV").style.display=v==="docs"?"":"none";$("nH").classList.toggle("on",v==="home");$("nD").classList.toggle("on",v==="docs");draw();scrollTo(0,0)}
 async function pick(id){cur=id;files=[];loadingL=true;draw();try{await loadFiles()}catch(e){fail(e)}loadingL=false;draw()}
 function draw(){
   $("mem").innerHTML=members.map(m=>`<button class="chip ${m.id===cur?"on":""}" data-m="${m.id}">${m.emoji} ${esc(m.name)}</button>`).join("")+`<button class="chip" id="famB">👪 परिवार</button>`;
@@ -331,9 +360,11 @@ function draw(){
     $("cats").innerHTML=[["all","📚","सभी"],...CATS].map(c=>`<button class="chip ${filt===c[0]?"on":""}" data-k="${c[0]}">${c[1]} ${c[2]} (${n(c[0])})</button>`).join("");
     $("cats").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filt=b.dataset.k;lim=50;draw()});
     const q=$("q").value.trim().toLowerCase();
-    const rows=files.filter(f=>(filt==="all"||catOf(f)===filt)&&f.name.toLowerCase().includes(q));
+    const rows=applyF(files.filter(f=>(filt==="all"||catOf(f)===filt)&&f.name.toLowerCase().includes(q)));
     $("list").innerHTML=sk?skel(5):rows.length?rows.slice(0,lim).map(rowH).join("")+(rows.length>lim?`<button class="btn" id="more" style="width:100%;margin:6px 0 10px;padding:11px">और दिखाएँ (${rows.length-lim})</button>`:""):`<div class="empty"><div style="font-size:38px">🗂️</div><p>${files.length?"कोई डॉक्यूमेंट नहीं मिला":"अभी कुछ नहीं है।"}</p></div>`;
   }
+  if(view==="docs")$("list").insertAdjacentHTML("afterbegin",fbar());
+  $("hMenu").classList.toggle("dot",nFilters()>0);
   fillThumbs();revealRows();
 }
 $("q").oninput=draw;
@@ -561,6 +592,7 @@ const thMem={},thF={};let thQ=[],thRun=0,pvF=null,pvTok=0,rnId=null;
 async function makeThumb(id,blob){const bmp=await createImageBitmap(blob);const k=Math.min(1,96/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);const u=c.toDataURL("image/jpeg",.6);thMem[id]=u;LS.s("dw_th_"+id,u);return u}
 function setTh(id,u){document.querySelectorAll(`[data-th="${id}"]`).forEach(el=>{el.innerHTML=`<img src="${u}" alt="" decoding="async">`;el.classList.add("th")})}
 function fillThumbs(){
+  if(LS.g("dw_tn")==="0")return;
   const fm=new Map(files.map(f=>[f.id,f]));
   document.querySelectorAll("[data-th]:not(.th)").forEach(el=>{
     const id=el.dataset.th,f=fm.get(id);if(!f||f._up)return;
@@ -598,8 +630,8 @@ $("pvR").onclick=()=>{rnId=pvF.id;$("rnI").value=pvF.name;$("ovPv").classList.re
 $("rnGo").onclick=async()=>{const n=$("rnI").value.trim().replace(/[\\/]/g,"_");if(!n)return;const f=files.find(x=>x.id===rnId);if(f&&f.name===n){$("ovRn").classList.remove("show");return}
   try{await api("files/"+rnId+"?fields=id,name",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:n})});if(f)f.name=n;saveCache();$("ovRn").classList.remove("show");draw();toast("✅ नाम बदल गया")}catch(e){fail(e)}};
 $("rnI").onkeydown=e=>{if(e.key==="Enter")$("rnGo").click()};
-$("nH").onclick=()=>{if(view==="docs"&&dpush){history.back();return}go("home")};$("nD").onclick=()=>go("docs","all");$("seeAll").onclick=()=>go("docs","all");
-function deleg(el){el.addEventListener("click",e=>{const d=e.target.closest("[data-dl]");if(d){dl(d.dataset.dl);return}const p=e.target.closest("[data-pv]");if(p){openPv(p.dataset.pv);return}if(e.target.closest("#more")){lim+=50;draw()}})}
+$("nH").onclick=()=>{const st=history.state||{};if(view==="docs"&&st.v==="docs"&&!st.d){history.back();return}go("home")};$("nD").onclick=()=>go("docs","all");$("seeAll").onclick=()=>go("docs","all");
+function deleg(el){el.addEventListener("click",e=>{const d=e.target.closest("[data-dl]");if(d){dl(d.dataset.dl);return}const p=e.target.closest("[data-pv]");if(p){openPv(p.dataset.pv);return}if(e.target.closest("#fclr")){resetF();return}if(e.target.closest("#more")){lim+=50;draw()}})}
 deleg($("recent"));deleg($("list"));
 let qt;$("q").oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{lim=50;draw()},120)};
 var seen=new Set(),HAS_IO="IntersectionObserver" in window,rvIO=null,moreIO=null;
@@ -615,16 +647,19 @@ let sct=false;addEventListener("scroll",()=>{if(sct)return;sct=true;requestAnima
 let pvPdf=null,pvPg=1,pvBusy=false;
 async function pvRender(){if(!pvPdf||pvBusy)return;pvBusy=true;const my=pvTok;try{const pg=await pvPdf.getPage(pvPg),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2,720/v0.width)}),c=$("pvC");if(!c||my!==pvTok)return;c.width=Math.round(v.width);c.height=Math.round(v.height);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:g,viewport:v}).promise;$("pvN").textContent=pvPg+" / "+pvPdf.numPages}catch(e){}pvBusy=false}
 /* ---------- बैक बटन: पहले शीट बंद, फिर होम, फिर ऐप से बाहर ---------- */
-const OVS=[...document.querySelectorAll(".ov")];let ovDepth=0,skipPop=0,fromPop=false;
-const mo=new MutationObserver(recs=>{recs.forEach(r=>{const el=r.target,was=(r.oldValue||"").includes("show"),is=el.classList.contains("show");
-  if(is&&!was){history.pushState({ov:el.id},"");ovDepth++}
-  else if(!is&&was){if(fromPop)fromPop=false;else if(ovDepth>0){skipPop++;history.back()}ovDepth=Math.max(0,ovDepth-1)}})});
+const OVS=[...document.querySelectorAll(".ov")];
+function openCount(){return OVS.reduce((n,o)=>n+(o.classList.contains("show")?1:0),0)}
+const mo=new MutationObserver(recs=>{
+  let closed=false;const opened=[];
+  recs.forEach(r=>{const was=(r.oldValue||"").includes("show"),is=r.target.classList.contains("show");if(is&&!was)opened.push(r.target);else if(!is&&was)closed=true});
+  if(closed){const need=((history.state&&history.state.d)||0)-openCount();if(need>0)history.go(-need)}
+  opened.forEach(()=>{const cur=(history.state&&history.state.d)||0,oc=openCount();if(cur>0&&cur>=oc)history.replaceState({v:view,d:oc},"");else history.pushState({v:view,d:oc},"")});
+});
 OVS.forEach(o=>mo.observe(o,{attributes:true,attributeFilter:["class"],attributeOldValue:true}));
 addEventListener("popstate",()=>{
-  if(skipPop>0){skipPop--;return}
-  const open=OVS.filter(o=>o.classList.contains("show"));
-  if(open.length){fromPop=true;open[open.length-1].classList.remove("show");return}
-  if(view==="docs"){dpush=false;go("home")}
+  const st=history.state||{},d=st.d||0,open=OVS.filter(o=>o.classList.contains("show"));
+  while(open.length>d)open.pop().classList.remove("show");
+  if(!open.length&&view==="docs"&&st.v!=="docs"&&$("app").style.display!=="none")go("home");
 });
 addEventListener("click",e=>{if(e.target.closest&&e.target.closest("button,.chip,.tile,.item,.nb")){try{navigator.vibrate&&navigator.vibrate(6)}catch(x){}}},true);
 let ip=null;
@@ -634,6 +669,52 @@ if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone))$("
 $("hInst").onclick=async()=>{if(ip){ip.prompt();try{await ip.userChoice}catch(e){}ip=null}else toast("ब्राउज़र मेन्यू (⋮) → “ऐप इंस्टॉल करें” या “Add to Home screen” दबाएँ")};
 if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
+/* ---------- सेटिंग्स, फ़िल्टर, पुल-टू-रिफ़्रेश ---------- */
+let SORT=LS.g("dw_sort")||"new",FT=LS.g("dw_ft")||"all",FS=LS.g("dw_fs")||"all",FD=LS.g("dw_fd")||"all";
+const nFilters=()=>(SORT!=="new")+(FT!=="all")+(FS!=="all")+(FD!=="all");
+function ftype(f){const m=f.mimeType||"";return m.startsWith("image/")?"img":(m==="application/pdf"||/\.pdf$/i.test(f.name))?"pdf":(/word|excel|sheet|powerpoint|presentation|opendocument|text\//i.test(m)||/\.(docx?|xlsx?|pptx?|txt|csv)$/i.test(f.name))?"doc":"oth"}
+function applyF(a){
+  if(FT!=="all")a=a.filter(f=>ftype(f)===FT);
+  if(FS!=="all")a=a.filter(f=>{const z=+f.size||0;return FS==="s"?z<512000:FS==="m"?(z>=512000&&z<=2097152):z>2097152});
+  if(FD!=="all"){const t0=Date.now()-(FD==="t"?864e5:FD==="w"?6048e5:2592e6);a=a.filter(f=>new Date(f.createdTime).getTime()>=t0)}
+  const cmp={old:(x,y)=>new Date(x.createdTime)-new Date(y.createdTime),az:(x,y)=>x.name.localeCompare(y.name,"hi"),za:(x,y)=>y.name.localeCompare(x.name,"hi"),big:(x,y)=>(+y.size||0)-(+x.size||0),small:(x,y)=>(+x.size||0)-(+y.size||0)}[SORT];
+  return cmp?[...a].sort(cmp):a;
+}
+const fbar=()=>{const n=nFilters();return n?`<div class="fline"><span>🔎 ${n} फ़िल्टर/क्रम चालू</span><a id="fclr">हटाएँ</a></div>`:""};
+function resetF(){SORT="new";FT=FS=FD="all";["dw_sort","dw_ft","dw_fs","dw_fd"].forEach(k=>LS.r(k));fchg()}
+function fchg(){lim=50;drawSet();draw()}
+function applyTheme(){const t=LS.g("dw_th")||"auto";if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t}
+function autoLockMs(){const v=LS.g("dw_al");return v===null?60000:v==="-1"?Infinity:+v*1000}
+const ROW=(id,opts,cur,fn)=>{const el=$(id);el.innerHTML=opts.map(o=>`<button class="chip ${String(cur)===String(o[0])?"on":""}" data-v="${o[0]}">${o[1]}</button>`).join("");el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>fn(b.dataset.v))};
+function drawSet(){
+  ROW("sSort",[["new","नए पहले"],["old","पुराने पहले"],["az","A → Z"],["za","Z → A"],["big","साइज़ ↓ बड़ा"],["small","साइज़ ↑ छोटा"]],SORT,v=>{SORT=v;LS.s("dw_sort",v);fchg()});
+  ROW("sType",[["all","सभी"],["img","🖼️ फ़ोटो"],["pdf","📕 PDF"],["doc","📝 दस्तावेज़"],["oth","📦 अन्य"]],FT,v=>{FT=v;LS.s("dw_ft",v);fchg()});
+  ROW("sSize",[["all","सभी"],["s","< 500 KB"],["m","500 KB – 2 MB"],["l","> 2 MB"]],FS,v=>{FS=v;LS.s("dw_fs",v);fchg()});
+  ROW("sDate",[["all","कभी भी"],["t","24 घंटे"],["w","7 दिन"],["m","30 दिन"]],FD,v=>{FD=v;LS.s("dw_fd",v);fchg()});
+  ROW("sLock",[["0","तुरंत"],["60","1 मिनट"],["300","5 मिनट"],["-1","कभी नहीं"]],LS.g("dw_al")===null?"60":LS.g("dw_al"),v=>{LS.s("dw_al",v);drawSet()});
+  ROW("sTheme",[["auto","🌓 सिस्टम"],["light","☀️ लाइट"],["dark","🌙 डार्क"]],LS.g("dw_th")||"auto",v=>{LS.s("dw_th",v);applyTheme();drawSet()});
+  $("sTn").checked=LS.g("dw_tn")!=="0";
+}
+const closeSet=()=>$("ovSet").classList.remove("show");
+$("hMenu").onclick=()=>{drawSet();$("ovSet").classList.add("show")};
+$("sReset").onclick=resetF;
+$("sShow").onclick=()=>{closeSet();if(view!=="docs")setTimeout(()=>go("docs"),40)};
+$("sTn").onchange=()=>{LS.s("dw_tn",$("sTn").checked?"1":"0");draw()};
+["hKey","hInst","hOut"].forEach(id=>$(id).addEventListener("click",closeSet));
+$("mFam").onclick=()=>{closeSet();openFam()};
+$("mRef").onclick=()=>{closeSet();refreshAll()};
+$("mDrv").onclick=()=>{if(root)window.open("https://drive.google.com/drive/folders/"+root,"_blank");else toast("Drive फ़ोल्डर अभी तैयार नहीं है")};
+$("mClr").onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith("dw_th_")||k==="dw_c").forEach(k=>localStorage.removeItem(k))}catch(e){}Object.keys(thMem).forEach(k=>delete thMem[k]);toast("🧹 कैश साफ़ हो गया");draw()};
+async function refreshAll(){try{await Promise.all([loadMembers(),loadFiles()]);if(!members.some(m=>m.id===cur))cur=members[0].id;draw();toast("✅ सूची ताज़ा हो गई")}catch(e){fail(e)}}
+(function(){
+  let y0=0,on=false,d=0,busy2=false,hit=false;const P=$("ptr"),vs=()=>[$("home"),$("docsV")];
+  const set=(px,anim)=>{P.style.transition=anim?"transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s":"none";P.style.opacity=px>6?1:0;P.style.transform="translateY("+(px-46)+"px) rotate("+(px*5)+"deg)";vs().forEach(e=>{e.style.transition=anim?"transform .3s cubic-bezier(.2,.8,.2,1)":"none";e.style.transform=px?"translateY("+(px*.55)+"px)":""})};
+  document.addEventListener("touchstart",e=>{if(busy2||scrollY>0||$("app").style.display==="none"||document.querySelector(".ov.show")||e.touches.length!==1)return;y0=e.touches[0].clientY;on=true;d=0;hit=false;P.style.top=($("hdr").getBoundingClientRect().bottom+6)+"px"},{passive:true});
+  document.addEventListener("touchmove",e=>{if(!on)return;if(scrollY>0){on=false;set(0,true);return}const dy=e.touches[0].clientY-y0;if(dy<=0){d=0;set(0);return}d=Math.min(120,dy*.5);set(d);if(d>=64&&!hit){hit=true;try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}}if(d<64)hit=false},{passive:true});
+  document.addEventListener("touchend",async()=>{if(!on)return;on=false;if(d>=64){busy2=true;P.classList.add("spin");set(54,true);await refreshAll();P.classList.remove("spin");set(0,true);busy2=false}else set(0,true)});
+  document.addEventListener("touchcancel",()=>{if(on){on=false;set(0,true)}});
+})();
+applyTheme();
 (function(){
   let skip=0,rs=false;try{skip=+sessionStorage.getItem("dw_skip")||0;rs=sessionStorage.getItem("dw_reset")==="1"}catch(e){}
   if(rs){try{sessionStorage.removeItem("dw_reset")}catch(e){}if(fromLogin&&tok){LS.r("dw_pin");LS.r("dw_n");LS.r("dw_u")}}
